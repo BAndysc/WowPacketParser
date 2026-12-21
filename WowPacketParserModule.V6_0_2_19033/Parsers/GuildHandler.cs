@@ -170,7 +170,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         }
 
         [Parser(Opcode.SMSG_GUILD_NEWS)]
-        public static void HandleGuildUpdateRoster(Packet packet)
+        public static void HandleGuildNews(Packet packet)
         {
             var count = packet.ReadInt32("NewsCount");
 
@@ -178,7 +178,11 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             {
                 packet.ReadInt32("Id", i);
                 packet.ReadPackedTime("CompletedDate", i);
-                packet.ReadInt32("Type", i);
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V11_2_5_63506))
+                    packet.ReadByte("Type", i);
+                else
+                    packet.ReadInt32("Type", i);
+
                 packet.ReadInt32("Flags", i);
 
                 for (var j = 0; j < 2; ++j)
@@ -193,9 +197,9 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
 
                 packet.ResetBitReader();
 
-                var bit80 = packet.ReadBit("HasItemInstance", i);
+                var bit80 = packet.ReadBit("HasItem", i);
                 if (bit80)
-                    Substructures.ItemHandler.ReadItemInstance(packet, i);
+                    Substructures.ItemHandler.ReadItemInstance(packet, i, "Item");
             }
         }
 
@@ -206,22 +210,28 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             packet.ReadInt32("VirtualRealmAddress");
 
             packet.ResetBitReader();
-            var bits38 = packet.ReadBits(6);
+            var nameLen = packet.ReadBits(6);
+            var surnameLen = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
             packet.ReadBit("LoggedOn");
-            packet.ReadBit("Mobile");
+            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V11_0_0_55666))
+                packet.ReadBit("Mobile");
 
-            packet.ReadWoWString("Name", bits38);
+            packet.ReadWoWString("Name", nameLen);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                packet.ReadWoWString("Surname", surnameLen);
         }
 
         [Parser(Opcode.SMSG_GUILD_KNOWN_RECIPES)]
         public static void HandleGuildRecipes(Packet packet)
         {
+            var byteCount = ClientVersion.AddedInVersion(ClientVersionBuild.V11_2_0_62213) ? 600 : 300;
+
             var count = packet.ReadInt32("Criteria count");
 
             for (var i = 0; i < count; ++i)
             {
-                packet.ReadInt32("Skill Id", i);
-                packet.ReadBytes("Skill Bits", 300, i);
+                packet.ReadInt32("SkillLineID", i);
+                packet.ReadBytes("SkillLineBitArray", byteCount, i);
             }
         }
 
@@ -324,9 +334,10 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_GUILD_INVITE)]
         public static void HandleGuildInvite(Packet packet)
         {
-            var bits149 = packet.ReadBits(6);
-            var bits216 = packet.ReadBits(7);
-            var bits52 = packet.ReadBits(7);
+            var inviterNameLen = packet.ReadBits(6);
+            var inviterSurnameLen = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
+            var oldGuildNameLen = packet.ReadBits(7);
+            var guildNameLen = packet.ReadBits(7);
 
             packet.ReadInt32("InviterVirtualRealmAddress");
             packet.ReadUInt32("GuildVirtualRealmAddress");
@@ -340,9 +351,11 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             packet.ReadUInt32("Background");
             packet.ReadUInt32("AchievementPoints");
 
-            packet.ReadWoWString("InviterName", bits149);
-            packet.ReadWoWString("OldGuildName", bits216);
-            packet.ReadWoWString("GuildName", bits52);
+            packet.ReadWoWString("InviterName", inviterNameLen);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                packet.ReadWoWString("InviterSurname", inviterSurnameLen);
+            packet.ReadWoWString("OldGuildName", oldGuildNameLen);
+            packet.ReadWoWString("GuildName", guildNameLen);
         }
 
         [Parser(Opcode.SMSG_GUILD_BANK_QUERY_RESULTS)]
@@ -619,7 +632,10 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             packet.ReadInt32("VirtualRealmAddress");
 
             var len = packet.ReadBits(6);
+            var surnameLen = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
             packet.ReadWoWString("Name", len);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                packet.ReadWoWString("Surname", surnameLen);
         }
 
         [Parser(Opcode.SMSG_GUILD_EVENT_PLAYER_LEFT)]
@@ -627,18 +643,24 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         {
             var hasRemoved = packet.ReadBit("Removed");
             var lenLeaverName = packet.ReadBits(6);
+            var lenLeaverSurname = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
 
             if (hasRemoved)
             {
                 var lenRemoverName = packet.ReadBits(6);
+                var lenRemoverSurname = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
                 packet.ReadPackedGuid128("RemoverGUID");
                 packet.ReadInt32("RemoverVirtualRealmAddress");
                 packet.ReadWoWString("RemoverName", lenRemoverName);
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                    packet.ReadWoWString("RemoverSurname", lenRemoverSurname);
             }
 
             packet.ReadPackedGuid128("LeaverGUID");
             packet.ReadInt32("LeaverVirtualRealmAddress");
             packet.ReadWoWString("LeaverName", lenLeaverName);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                packet.ReadWoWString("LeaverSurname", lenLeaverSurname);
         }
 
         public static void ReadLFGuildRecruitData(Packet packet, params object[] indexes)
@@ -829,11 +851,13 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_GUILD_MEMBER_RECIPES)]
         public static void HandleGuildMemberRecipes(Packet packet)
         {
+            var byteCount = ClientVersion.AddedInVersion(ClientVersionBuild.V11_2_0_62213) ? 600 : 300;
+
             packet.ReadPackedGuid128("Member");
             packet.ReadInt32("SkillLineID");
             packet.ReadInt32("SkillRank");
             packet.ReadInt32("SkillStep");
-            for (int i = 0; i < 0x12C; i++)
+            for (var i = 0; i < byteCount; i++)
                 packet.ReadByte("SkillLineBitArray", i);
         }
 

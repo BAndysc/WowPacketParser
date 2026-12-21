@@ -1066,8 +1066,50 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V12_0_7_68275:
                 case ClientVersionBuild.V12_0_7_68367:
                 case ClientVersionBuild.V12_0_7_68453:
+                case ClientVersionBuild.V12_0_7_68887:
+                case ClientVersionBuild.V12_0_7_68974:
                 {
                     return ClientVersionBuild.V12_0_7_67808;
+                }
+                case ClientVersionBuild.V12_1_0_69214:
+                case ClientVersionBuild.V12_1_0_69273:
+                case ClientVersionBuild.V12_1_0_69283:
+                case ClientVersionBuild.V12_1_0_69299:
+                case ClientVersionBuild.V12_1_0_69323:
+                case ClientVersionBuild.V12_1_0_69382:
+                case ClientVersionBuild.V12_1_0_69404:
+                case ClientVersionBuild.V12_1_0_69465:
+                case ClientVersionBuild.V12_1_0_69497:
+                case ClientVersionBuild.V12_1_0_69587:
+                case ClientVersionBuild.V12_1_0_69814:
+                case ClientVersionBuild.V12_1_0_69875:
+                case ClientVersionBuild.V12_1_0_69933:
+                {
+                    return ClientVersionBuild.V12_1_0_69214;
+                }
+                case ClientVersionBuild.V12_1_5_70340:
+                case ClientVersionBuild.V12_1_5_70391:
+                case ClientVersionBuild.V12_1_5_70448:
+                case ClientVersionBuild.V12_1_5_70529:
+                case ClientVersionBuild.V12_1_5_70575:
+                case ClientVersionBuild.V12_1_5_70688:
+                case ClientVersionBuild.V12_1_5_70783:
+                case ClientVersionBuild.V12_1_5_70961:
+                {
+                    return ClientVersionBuild.V12_1_5_70340;
+                }
+                case ClientVersionBuild.V12_1_7_71138:
+                case ClientVersionBuild.V12_1_7_71238:
+                case ClientVersionBuild.V12_1_7_71240:
+                case ClientVersionBuild.V12_1_7_71263:
+                case ClientVersionBuild.V12_1_7_71319:
+                case ClientVersionBuild.V12_1_7_71368:
+                case ClientVersionBuild.V12_1_7_71401:
+                case ClientVersionBuild.V12_1_7_71423:
+                case ClientVersionBuild.V12_1_7_71535:
+                case ClientVersionBuild.V12_1_7_71586:
+                {
+                    return ClientVersionBuild.V12_1_7_71138;
                 }
                 case ClientVersionBuild.V1_13_2_31446:
                 case ClientVersionBuild.V1_13_2_31650:
@@ -1343,6 +1385,19 @@ namespace WowPacketParser.Enums.Version
                 {
                     return ClientVersionBuild.V2_5_5_64796;
                 }
+                case ClientVersionBuild.V2_5_6_68502:
+                case ClientVersionBuild.V2_5_6_68575:
+                case ClientVersionBuild.V2_5_6_68749:
+                case ClientVersionBuild.V2_5_6_68775:
+                case ClientVersionBuild.V2_5_6_68941:
+                case ClientVersionBuild.V2_5_6_69110:
+                case ClientVersionBuild.V2_5_6_69546:
+                case ClientVersionBuild.V2_5_6_69795:
+                case ClientVersionBuild.V2_5_6_70006:
+                case ClientVersionBuild.V2_5_6_70577:
+                {
+                    return ClientVersionBuild.V2_5_6_68502;
+                }
                 case ClientVersionBuild.V3_4_0_45166:
                 case ClientVersionBuild.V3_4_0_44832:
                 case ClientVersionBuild.V3_4_0_45189:
@@ -1536,6 +1591,21 @@ namespace WowPacketParser.Enums.Version
                 case ClientVersionBuild.V5_5_3_67509:
                 {
                     return ClientVersionBuild.V5_5_3_64802;
+                }
+                case ClientVersionBuild.V1_60_1_69876:
+                case ClientVersionBuild.V1_60_1_69893:
+                case ClientVersionBuild.V1_60_1_69913:
+                case ClientVersionBuild.V1_60_1_69977:
+                case ClientVersionBuild.V1_60_1_70009:
+                case ClientVersionBuild.V1_60_1_70058:
+                case ClientVersionBuild.V1_60_1_70094:
+                case ClientVersionBuild.V1_60_1_70124:
+                case ClientVersionBuild.V1_60_1_70170:
+                case ClientVersionBuild.V1_60_1_70178:
+                case ClientVersionBuild.V1_60_1_70205:
+                case ClientVersionBuild.V1_60_1_70235:
+                {
+                    return ClientVersionBuild.V1_60_1_69876;
                 }
                 default:
                 {

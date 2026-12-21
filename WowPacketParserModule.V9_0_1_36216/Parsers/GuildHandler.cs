@@ -26,9 +26,14 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             packet.ReadUInt32("GuildFlags");
             var int20 = packet.ReadUInt32("MemberDataCount");
 
-            packet.ResetBitReader();
-            var welcomeTextLen = packet.ReadBits(11);
-            var infoTextLen = packet.ReadBits(11);
+            var welcomeTextLen = 0u;
+            var infoTextLen = 0u;
+            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V12_1_0_69214))
+            {
+                packet.ResetBitReader();
+                welcomeTextLen = packet.ReadBits(11);
+                infoTextLen = packet.ReadBits(11);
+            }
 
             for (var i = 0; i < int20; ++i)
             {
@@ -54,11 +59,18 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                 packet.ReadByte("Level", i);
                 packet.ReadByteE<Class>("ClassID", i);
                 packet.ReadByteE<Gender>("Gender", i);
+
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_0_69214))
+                    Substructures.MythicPlusHandler.ReadDungeonScoreSummary(packet, i, "DungeonScoreSummary");
+
                 if (ClientVersion.AddedInVersion(ClientVersionBuild.V9_2_5_43903))
                 {
                     packet.ReadUInt64("GuildClubMemberID", i);
                     packet.ReadByteE<Race>("RaceID", i);
                 }
+
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                    packet.ReadUInt64("DiscordUserID", i);
 
                 if (ClientVersion.AddedInVersion(ClientVersionBuild.V11_2_5_63506))
                     packet.ReadInt32("TimerunningSeasonID", i);
@@ -66,6 +78,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                 packet.ResetBitReader();
 
                 var nameLen = packet.ReadBits(6);
+                var surnameLen = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
                 var noteLen = packet.ReadBits(8);
                 var officersNoteLen = packet.ReadBits(8);
 
@@ -73,11 +86,22 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                 if (ClientVersion.RemovedInVersion(ClientVersionBuild.V11_1_0_59347))
                     packet.ReadBit("SorEligible", i);
 
-                Substructures.MythicPlusHandler.ReadDungeonScoreSummary(packet, i, "DungeonScoreSummary");
+                if (ClientVersion.RemovedInVersion(ClientVersionBuild.V12_1_0_69214))
+                    Substructures.MythicPlusHandler.ReadDungeonScoreSummary(packet, i, "DungeonScoreSummary");
 
                 packet.ReadWoWString("Name", nameLen, i);
+                if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+                    packet.ReadWoWString("Surname", surnameLen, i);
+
                 packet.ReadWoWString("Note", noteLen, i);
                 packet.ReadWoWString("OfficerNote", officersNoteLen, i);
+            }
+
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_0_69214))
+            {
+                packet.ResetBitReader();
+                welcomeTextLen = packet.ReadBits(11);
+                infoTextLen = packet.ReadBits(11);
             }
 
             packet.ReadWoWString("WelcomeText", welcomeTextLen);

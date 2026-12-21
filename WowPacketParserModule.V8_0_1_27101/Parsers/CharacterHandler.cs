@@ -14,13 +14,17 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             packet.ReadUInt32("Index", idx);
             packet.ReadUInt32("AzeriteEssenceID", idx);
             packet.ReadUInt32("Rank", idx);
-            packet.ReadBit("SlotUnlocked", idx);
             packet.ResetBitReader();
+            packet.ReadBit("SlotUnlocked", idx);
         }
 
         public static void ReadInspectItemData(Packet packet, params object[] idx)
         {
             packet.ReadPackedGuid128("CreatorGUID", idx);
+
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_0_69214))
+                Substructures.ItemHandler.ReadItemInstance(packet, idx, "Item");
+
             packet.ReadByte("Index", idx);
 
             var azeritePowerCount = packet.ReadUInt32("AzeritePowersCount", idx);
@@ -31,12 +35,13 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             for (int j = 0; j < azeritePowerCount; j++)
                 packet.ReadInt32("AzeritePowerId", idx, j);
 
-            Substructures.ItemHandler.ReadItemInstance(packet, idx);
+            if (ClientVersion.RemovedInVersion(ClientVersionBuild.V12_1_0_69214))
+                Substructures.ItemHandler.ReadItemInstance(packet, idx, "Item");
 
+            packet.ResetBitReader();
             packet.ReadBit("Usable", idx);
             var enchantsCount = packet.ReadBits("EnchantsCount", 4, idx);
             var gemsCount = packet.ReadBits("GemsCount", 2, idx);
-            packet.ResetBitReader();
 
             for (int i = 0; i < azeriteEssenceCount; i++)
                 ReadAzeriteEssenceData(packet, "AzeriteEssence", i);
@@ -76,8 +81,8 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             packet.ReadPackedGuid128("InspecteeGUID", idx);
             packet.ReadInt32("SpecializationID", idx);
             var itemCount = packet.ReadUInt32();
-            var nameLen = packet.ReadBits(6);
             packet.ResetBitReader();
+            var nameLen = packet.ReadBits(6);
             packet.ReadByteE<Gender>("GenderID", idx);
             packet.ReadByte("Skin", idx);
             packet.ReadByte("HairColor", idx);
@@ -100,14 +105,16 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
 
             packet.ResetBitReader();
             packet.ReadBit("IsDeleted", idx);
-            var bits15 = (int)packet.ReadBits(6);
+            var nameLength = (int)packet.ReadBits(6);
+            var surnameLength = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
+            var unkLength = ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138) ? packet.ReadBits(9) : 0;
 
             var count = new int[5];
             for (var i = 0; i < 5; ++i)
                 count[i] = (int)packet.ReadBits(7);
 
             for (var i = 0; i < 5; ++i)
-                packet.ReadWoWString("Name Declined", count[i], i, idx);
+                packet.ReadWoWString("Name Declined", count[i], idx, i);
 
             packet.ReadPackedGuid128("AccountID", idx);
             packet.ReadPackedGuid128("BnetAccountID", idx);
@@ -127,7 +134,12 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V10_2_7_54577))
                 packet.ReadInt32("TimerunningSeasonID", idx);
 
-            data.Name = packet.ReadWoWString("Name", bits15, idx);
+            data.Name = packet.ReadWoWString("Name", nameLength, idx);
+            if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
+            {
+                packet.ReadWoWString("Surname", surnameLength, idx);
+                packet.ReadWoWString("Unknown1217", unkLength, idx);
+            }
 
             return data;
         }
