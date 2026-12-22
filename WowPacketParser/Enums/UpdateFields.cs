@@ -1035,9 +1035,12 @@ namespace WowPacketParser.Enums
         DYNAMICOBJECT_BYTES,
         [UpdateField(UpdateFieldType.Guid)]
         DYNAMICOBJECT_CASTER,
+        [UpdateField(UpdateFieldType.Uint)]
         DYNAMICOBJECT_CASTTIME,
         DYNAMICOBJECT_END,
+        [UpdateField(UpdateFieldType.Float)]
         DYNAMICOBJECT_RADIUS,
+        [UpdateField(UpdateFieldType.Uint)]
         DYNAMICOBJECT_SPELLID,
         DYNAMICOBJECT_SPELL_X_SPELL_VISUAL_ID,
         DYNAMICOBJECT_TYPE
@@ -1079,13 +1082,17 @@ namespace WowPacketParser.Enums
         AREATRIGGER_OVERRIDE_SCALE_CURVE,
         AREATRIGGER_EXTRA_SCALE_CURVE,
         AREATRIGGER_CASTER,
+        [UpdateField(UpdateFieldType.Uint)]
         AREATRIGGER_DURATION,
         AREATRIGGER_TIME_TO_TARGET,
         AREATRIGGER_TIME_TO_TARGET_SCALE,
         AREATRIGGER_TIME_TO_TARGET_EXTRA_SCALE,
+        [UpdateField(UpdateFieldType.Uint)]
         AREATRIGGER_SPELLID,
+        [UpdateField(UpdateFieldType.Uint)]
         AREATRIGGER_SPELL_FOR_VISUALS,
         AREATRIGGER_SPELL_X_SPELL_VISUAL_ID,
+        [UpdateField(UpdateFieldType.Float)]
         AREATRIGGER_BOUNDS_RADIUS_2D,
         AREATRIGGER_DECAL_PROPERTIES_ID,
         AREATRIGGER_CREATING_EFFECT_GUID,
