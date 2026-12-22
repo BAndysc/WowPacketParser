@@ -789,44 +789,64 @@ namespace WowPacketParser.Enums
         PLAYER_TRIAL_XP,
         PLAYER_VERSATILITY,
         PLAYER_VERSATILITY_BONUS,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM,
         PLAYER_VISIBLE_ITEM_10_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_10_ENTRYID,
         PLAYER_VISIBLE_ITEM_11_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_11_ENTRYID,
         PLAYER_VISIBLE_ITEM_12_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_12_ENTRYID,
         PLAYER_VISIBLE_ITEM_13_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_13_ENTRYID,
         PLAYER_VISIBLE_ITEM_14_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_14_ENTRYID,
         PLAYER_VISIBLE_ITEM_15_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_15_ENTRYID,
         PLAYER_VISIBLE_ITEM_16_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_16_ENTRYID,
         PLAYER_VISIBLE_ITEM_17_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_17_ENTRYID,
         PLAYER_VISIBLE_ITEM_18_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_18_ENTRYID,
         PLAYER_VISIBLE_ITEM_19_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_19_ENTRYID,
         PLAYER_VISIBLE_ITEM_1_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_1_ENTRYID,
         PLAYER_VISIBLE_ITEM_2_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_2_ENTRYID,
         PLAYER_VISIBLE_ITEM_3_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_3_ENTRYID,
         PLAYER_VISIBLE_ITEM_4_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_4_ENTRYID,
         PLAYER_VISIBLE_ITEM_5_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_5_ENTRYID,
         PLAYER_VISIBLE_ITEM_6_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_6_ENTRYID,
         PLAYER_VISIBLE_ITEM_7_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_7_ENTRYID,
         PLAYER_VISIBLE_ITEM_8_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_8_ENTRYID,
         PLAYER_VISIBLE_ITEM_9_ENCHANTMENT,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_VISIBLE_ITEM_9_ENTRYID,
         PLAYER_WOW_ACCOUNT,
         PLAYER_XP,
