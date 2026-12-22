@@ -2,6 +2,7 @@
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParserModule.V2_4_3_8606.Enums;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V2_4_3_8606.Parsers
 {
@@ -10,10 +11,15 @@ namespace WowPacketParserModule.V2_4_3_8606.Parsers
         [Parser(Opcode.SMSG_ATTACKER_STATE_UPDATE, ClientVersionBuild.V2_3_0_7561, ClientVersionBuild.V3_0_2_9056)]
         public static void HandleAttackerStateUpdate(Packet packet)
         {
+            var attack = packet.Holder.AttackerStateUpdate = new();
             var hitInfo = packet.ReadInt32E<SpellHitInfo243>("HitInfo");
-            packet.ReadPackedGuid("AttackerGUID");
-            packet.ReadPackedGuid("TargetGUID");
-            packet.ReadInt32("Damage");
+            attack.OffHand = (hitInfo & SpellHitInfo243.HITINFO_OFFHAND) != 0;
+            attack.Miss = (hitInfo & SpellHitInfo243.HITINFO_MISS) != 0;
+            attack.Critical = (hitInfo & SpellHitInfo243.HITINFO_CRITICALHIT) != 0;
+            attack.NoAnimation = (hitInfo & SpellHitInfo243.HITINFO_NOACTION) != 0;
+            attack.Attacker = packet.ReadPackedGuid("AttackerGUID");
+            attack.Victim = packet.ReadPackedGuid("TargetGUID");
+            attack.Damage = packet.ReadInt32("Damage");
 
             var subDmgCount = packet.ReadByte();
             for (var i = 0; i < subDmgCount; ++i)
@@ -25,7 +31,7 @@ namespace WowPacketParserModule.V2_4_3_8606.Parsers
                 packet.ReadInt32("Damage Resisted", i);
             }
 
-            packet.ReadInt32E<VictimStates>("VictimState");
+            attack.VictimState = (MeleeVictimState)packet.ReadInt32E<VictimStates>("VictimState");
             packet.ReadInt32("AttackerState");
             packet.ReadInt32<SpellId>("Melee Spell ID ");
             packet.ReadInt32("Block Amount");

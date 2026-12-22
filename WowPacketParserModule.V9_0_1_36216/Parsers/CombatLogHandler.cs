@@ -1,6 +1,7 @@
 ﻿using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V9_0_1_36216.Parsers
 {
@@ -115,14 +116,16 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             }
         }
 
-        public static void ReadAttackRoundInfo(Packet packet, params object[] indexes)
+        public static PacketAttackerStateUpdate ReadAttackRoundInfo(Packet packet, params object[] indexes)
         {
+            var attack = new PacketAttackerStateUpdate();
             var hitInfo = packet.ReadInt32E<SpellHitInfo>("HitInfo", indexes);
+            attack.SetHitInfo(hitInfo);
 
-            packet.ReadPackedGuid128("AttackerGUID", indexes);
-            packet.ReadPackedGuid128("TargetGUID", indexes);
+            attack.Attacker = packet.ReadPackedGuid128("AttackerGUID", indexes);
+            attack.Victim = packet.ReadPackedGuid128("TargetGUID", indexes);
 
-            packet.ReadInt32("Damage", indexes);
+            attack.Damage = packet.ReadInt32("Damage", indexes);
             packet.ReadInt32("OriginalDamage", indexes);
             packet.ReadInt32("OverDamage", indexes);
 
@@ -140,7 +143,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                     packet.ReadInt32("DamageResisted", indexes);
             }
 
-            packet.ReadByteE<VictimStates>("VictimState", indexes);
+            attack.VictimState = (MeleeVictimState)packet.ReadByteE<VictimStates>("VictimState", indexes);
             packet.ReadInt32("AttackerState", indexes);
 
             packet.ReadInt32<SpellId>("MeleeSpellID", indexes);
@@ -174,6 +177,8 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                 ReadContentTuningParams(packet, indexes, "ContentTuning");
             else
                 ReadCombatLogContentTuning(packet, indexes, "ContentTuning");
+
+            return attack;
         }
 
         [Parser(Opcode.SMSG_SPELL_NON_MELEE_DAMAGE_LOG)]
@@ -278,7 +283,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
 
             packet.ReadInt32("Size");
 
-            ReadAttackRoundInfo(packet, "AttackRoundInfo");
+            packet.Holder.AttackerStateUpdate = ReadAttackRoundInfo(packet, "AttackRoundInfo");
         }
 
         [Parser(Opcode.SMSG_ATTACK_SWING_LANDED_LOG)]

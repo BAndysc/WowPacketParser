@@ -8,14 +8,16 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
 {
     public static class CombatHandler
     {
-        public static void ReadAttackRoundInfo(Packet packet, params object[] indexes)
+        public static PacketAttackerStateUpdate ReadAttackRoundInfo(Packet packet, params object[] indexes)
         {
+            var attack = new PacketAttackerStateUpdate();
             var hitInfo = packet.ReadInt32E<SpellHitInfo>("HitInfo");
+            attack.SetHitInfo(hitInfo);
 
-            packet.ReadPackedGuid128("Attacker Guid");
-            packet.ReadPackedGuid128("Target Guid");
+            attack.Attacker = packet.ReadPackedGuid128("Attacker Guid");
+            attack.Victim = packet.ReadPackedGuid128("Target Guid");
 
-            packet.ReadInt32("Damage");
+            attack.Damage = packet.ReadInt32("Damage");
             packet.ReadInt32("OverDamage");
 
             var subDmgCount = packet.ReadBool("HasSubDmg");
@@ -32,7 +34,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
                     packet.ReadInt32("Damage Resisted");
             }
 
-            packet.ReadByteE<VictimStates>("VictimState");
+            attack.VictimState = (MeleeVictimState)packet.ReadByteE<VictimStates>("VictimState");
             packet.ReadInt32("Unk Attacker State 0");
 
             packet.ReadInt32<SpellId>("Melee Spell ID");
@@ -61,6 +63,8 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
 
             if (hitInfo.HasAnyFlag(SpellHitInfo.HITINFO_BLOCK | SpellHitInfo.HITINFO_UNK12))
                 packet.ReadSingle("Unk Float");
+
+            return attack;
         }
 
         [Parser(Opcode.SMSG_ATTACKER_STATE_UPDATE)]
@@ -73,7 +77,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
 
             packet.ReadInt32("Size");
 
-            ReadAttackRoundInfo(packet);
+            packet.Holder.AttackerStateUpdate = ReadAttackRoundInfo(packet);
         }
 
         [Parser(Opcode.SMSG_ATTACK_START)]

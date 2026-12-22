@@ -1,6 +1,7 @@
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using MeleeVictimState = WowPacketParser.Proto.MeleeVictimState;
 
 namespace WowPacketParserModule.V5_4_7_17898.Parsers
 {
@@ -111,13 +112,15 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
         [Parser(Opcode.SMSG_ATTACKER_STATE_UPDATE)]
         public static void HandleAttackerStateUpdate(Packet packet)
         {
+            var attack = packet.Holder.AttackerStateUpdate = new();
             packet.ReadInt32("Length");
             var hitInfo = packet.ReadInt32E<SpellHitInfo>("HitInfo");
+            attack.SetHitInfo(hitInfo);
 
-            packet.ReadPackedGuid("AttackerGUID");
-            packet.ReadPackedGuid("TargetGUID");
+            attack.Attacker = packet.ReadPackedGuid("AttackerGUID");
+            attack.Victim = packet.ReadPackedGuid("TargetGUID");
 
-            packet.ReadInt32("Damage");
+            attack.Damage = packet.ReadInt32("Damage");
             packet.ReadInt32("OverDamage");
 
             var subDmgCount = packet.ReadByte();
@@ -138,6 +141,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
                     packet.ReadInt32("Damage Resisted", i);
 
             var state = packet.ReadByteE<VictimStates>("VictimState");
+            attack.VictimState = (MeleeVictimState)state;
             packet.ReadInt32("Unk Attacker State 0");
 
             packet.ReadInt32<SpellId>("Melee Spell ID");

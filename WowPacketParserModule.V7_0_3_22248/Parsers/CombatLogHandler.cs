@@ -1,19 +1,22 @@
 ﻿using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V7_0_3_22248.Parsers
 {
     public static class CombatLogHandler
     {
-        public static void ReadAttackRoundInfo(Packet packet, params object[] indexes)
+        public static PacketAttackerStateUpdate ReadAttackRoundInfo(Packet packet, params object[] indexes)
         {
+            var attack = new PacketAttackerStateUpdate();
             var hitInfo = packet.ReadInt32E<SpellHitInfo>("HitInfo", indexes);
+            attack.SetHitInfo(hitInfo);
 
-            packet.ReadPackedGuid128("AttackerGUID", indexes);
-            packet.ReadPackedGuid128("TargetGUID", indexes);
+            attack.Attacker = packet.ReadPackedGuid128("AttackerGUID", indexes);
+            attack.Victim = packet.ReadPackedGuid128("TargetGUID", indexes);
 
-            packet.ReadInt32("Damage", indexes);
+            attack.Damage = packet.ReadInt32("Damage", indexes);
             packet.ReadInt32("OverDamage", indexes);
 
             var subDmgCount = packet.ReadBool("HasSubDmg", indexes);
@@ -30,7 +33,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
                     packet.ReadInt32("DamageResisted", indexes);
             }
 
-            packet.ReadByteE<VictimStates>("VictimState", indexes);
+            attack.VictimState = (MeleeVictimState)packet.ReadByteE<VictimStates>("VictimState", indexes);
             packet.ReadInt32("AttackerState", indexes);
 
             packet.ReadInt32<SpellId>("MeleeSpellID", indexes);
@@ -61,6 +64,8 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
                 packet.ReadSingle("Unk Float", indexes);
 
             ReadSandboxScalingData(packet, indexes, "SandboxScalingData");
+
+            return attack;
         }
 
         public static void ReadSandboxScalingData(Packet packet, params object[] idx)
@@ -176,7 +181,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
 
             packet.ReadInt32("Size");
 
-            ReadAttackRoundInfo(packet, "AttackRoundInfo");
+            packet.Holder.AttackerStateUpdate = ReadAttackRoundInfo(packet, "AttackRoundInfo");
         }
 
         [Parser(Opcode.SMSG_SPELL_PERIODIC_AURA_LOG, ClientVersionBuild.V7_0_3_22248, ClientVersionBuild.V7_2_0_23826)]
