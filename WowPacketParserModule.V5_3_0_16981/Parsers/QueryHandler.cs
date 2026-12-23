@@ -222,6 +222,7 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
 
             packet.ReadXORByte(guid, 1);
             response.PlayerName = packet.ReadWoWString("Name: ", bits32);
+            response.HasData = true;
             packet.ReadXORBytes(guid, 0, 7);
 
             response.Race = packet.ReadByte("Race");

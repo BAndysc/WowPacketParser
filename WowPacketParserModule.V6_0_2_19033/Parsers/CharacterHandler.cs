@@ -429,6 +429,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
                 response.Level = packet.ReadByte("Level");
 
                 response.PlayerName = packet.ReadWoWString("Name", bits15);
+                response.HasData = true;
             }
         }
 
