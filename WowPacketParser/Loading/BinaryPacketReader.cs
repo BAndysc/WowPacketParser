@@ -133,6 +133,8 @@ namespace WowPacketParser.Loading
             }
         }
 
+        private const string DefaultLocale = "enUS";
+
         static void SetBuild(uint build)
         {
             ClientVersion.SetVersion((ClientVersionBuild)build);
@@ -140,7 +142,9 @@ namespace WowPacketParser.Loading
 
         static void SetLocale(string locale)
         {
-            ClientLocale.SetLocale(locale);
+            // some sniffers leave the locale empty
+            locale = locale.Trim('\0', ' ');
+            ClientLocale.SetLocale(locale.Length == 0 ? DefaultLocale : locale);
         }
 
         public bool CanRead()
