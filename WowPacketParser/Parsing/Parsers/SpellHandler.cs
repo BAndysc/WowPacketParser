@@ -948,13 +948,15 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL_KIT, ClientVersionBuild.V4_3_4_15595)] // 4.3.4
         public static void HandleCastVisualKit434(Packet packet)
         {
-            packet.ReadUInt32("Unk");
-            packet.ReadUInt32("SpellVisualKit ID");
-            packet.ReadUInt32("Unk");
+            var playSpellVisualKit = new PacketPlaySpellVisualKit();
+            playSpellVisualKit.Duration = packet.ReadUInt32("Duration");
+            playSpellVisualKit.KitRecId = (int)packet.ReadUInt32("SpellVisualKit ID");
+            playSpellVisualKit.KitType = (int)packet.ReadUInt32("KitType");
 
             var guid = packet.StartBitStream(4, 7, 5, 3, 1, 2, 0, 6);
             packet.ParseBitStream(guid, 0, 4, 1, 6, 7, 2, 3, 5);
-            packet.WriteGuid("Caster Guid", guid);
+            playSpellVisualKit.Unit = packet.WriteGuid("Caster Guid", guid);
+            packet.Holder.PlaySpellVisualKit = playSpellVisualKit;
         }
 
         [Parser(Opcode.SMSG_PET_CAST_FAILED)]

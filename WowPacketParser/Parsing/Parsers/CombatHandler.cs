@@ -85,8 +85,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_AI_REACTION)]
         public static void HandleAIReaction(Packet packet)
         {
-            packet.ReadGuid("GUID");
-            packet.ReadInt32E<AIReaction>("Reaction");
+            var aiReaction = packet.Holder.AiReaction = new();
+            aiReaction.UnitGuid = packet.ReadGuid("GUID");
+            aiReaction.Reaction = (WowPacketParser.Proto.AIReaction)packet.ReadInt32E<AIReaction>("Reaction");
         }
 
         [Parser(Opcode.SMSG_UPDATE_COMBO_POINTS)]
