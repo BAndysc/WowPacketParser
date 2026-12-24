@@ -381,6 +381,11 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
                 foreach (var phaseGroup in DBC.GetPhaseGroups(CoreParsers.MovementHandler.ActivePhases.Keys))
                     packet.WriteLine($"PhaseGroup: {phaseGroup} Phases: {string.Join(" - ", DBC.PhasesByGroup[phaseGroup])}");
 
+            // the maps laid over the one of the player come first, then those to have ready, then the pages of the world map
+            var visibleMapIDsCount = packet.ReadInt32("VisibleMapIDsCount") / 2;
+            for (var i = 0; i < visibleMapIDsCount; ++i)
+                phaseShift.VisibleMaps.Add((uint)packet.ReadInt16<MapId>("VisibleMapID", i));
+
             var preloadMapIDCount = packet.ReadInt32("PreloadMapIDsCount") / 2;
             for (var i = 0; i < preloadMapIDCount; ++i)
                 phaseShift.PreloadMaps.Add((uint)packet.ReadInt16<MapId>("PreloadMapID", i));
@@ -388,10 +393,6 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             var uiWorldMapAreaIDSwapsCount = packet.ReadInt32("UiWorldMapAreaIDSwap") / 2;
             for (var i = 0; i < uiWorldMapAreaIDSwapsCount; ++i)
                 phaseShift.UiMapPhase.Add((uint)packet.ReadInt16("UiWorldMapAreaIDSwaps", i));
-
-            var visibleMapIDsCount = packet.ReadInt32("VisibleMapIDsCount") / 2;
-            for (var i = 0; i < visibleMapIDsCount; ++i)
-                phaseShift.VisibleMaps.Add((uint)packet.ReadInt16<MapId>("VisibleMapID", i));
 
             CoreParsers.MovementHandler.WritePhaseChanges(packet);
         }
