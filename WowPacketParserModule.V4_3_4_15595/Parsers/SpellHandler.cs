@@ -232,7 +232,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         public static void ReadSpellAmmo(Packet packet, PacketSpellData packetSpellData, params object[] idx)
         {
             packetSpellData.AmmoDisplayId = (int)packet.ReadUInt32("DisplayID", idx);
-            packetSpellData.AmmoInventoryType = (uint)packet.ReadByteE<InventoryType>("InventoryType", idx);
+            packetSpellData.AmmoInventoryType = (uint)packet.ReadInt32E<InventoryType>("InventoryType", idx); // four bytes: with one, three were left in every packet of a shot
         }
 
         public static void ReadProjectileVisual(Packet packet, params object[] idx)
