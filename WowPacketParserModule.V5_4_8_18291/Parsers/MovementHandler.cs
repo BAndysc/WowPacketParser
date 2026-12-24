@@ -329,7 +329,11 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
             if (pos.X != 0 && pos.Y != 0 && pos.Z != 0)
                 packet.AddValue("Position", pos);
 
-            packet.WriteGuid("Guid", guid);
+            var mover = packet.WriteGuid("Guid", guid);
+            // what the client says of its own movement: where the player (or what it steers) is. The same packets
+            // from the server are about others.
+            if (packet.Direction == Direction.ClientToServer && pos.X != 0 && pos.Y != 0 && pos.Z != 0)
+                packet.Holder.ClientMove = new() { Mover = mover, Position = pos };
         }
 
         [Parser(Opcode.MSG_MOVE_FALL_LAND)]

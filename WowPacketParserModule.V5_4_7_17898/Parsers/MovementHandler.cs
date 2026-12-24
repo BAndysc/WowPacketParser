@@ -11,6 +11,14 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
 {
     public static class MovementHandler
     {
+        // what the client says of its own movement: where the player (or what it steers) is. The same packets from
+        // the server are about others.
+        private static void ClientMoved(Packet packet, WowGuid mover, Vector4 position)
+        {
+            if (packet.Direction == Direction.ClientToServer)
+                packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+        }
+
         [Parser(Opcode.SMSG_LOGIN_VERIFY_WORLD)]
         public static void HandleLoginVerifyWorld(Packet packet)
         {
@@ -421,8 +429,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasOrientation)
                 pos.O = packet.ReadSingle();
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_PHASE_SHIFT_CHANGE)]
@@ -747,8 +758,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasOrientation)
                 pos.O = packet.ReadSingle();
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_FORWARD)]
@@ -874,8 +888,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (bitA8)
                 packet.ReadInt32("IntA8");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_BACKWARD)]
@@ -1004,8 +1021,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasSplineElevation)
                 packet.ReadSingle("Spline elevation");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
 
         }
 
@@ -1138,8 +1158,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasSplineElevation)
                 packet.ReadSingle("Spline elevation");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_TURN_RIGHT)]
@@ -1266,8 +1289,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasSplineElevation)
                 packet.ReadSingle("Spline elevation");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
 
@@ -1396,8 +1422,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasTimestamp)
                 packet.ReadUInt32("Timestamp");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_STRAFE_LEFT)]
@@ -1532,8 +1561,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hHasSplineElevation)
                 packet.ReadSingle("Spline elevation");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_STRAFE_RIGHT)]
@@ -1664,8 +1696,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasSplineElevation)
                 packet.ReadSingle("Spline elevation");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_STOP_STRAFE)]
@@ -1799,8 +1834,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (bitA8)
                 packet.ReadInt32("IntA8");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_SWIM)]
@@ -1934,8 +1972,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasPitch)
                 packet.ReadSingle("Pitch");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
 
         }
 
@@ -2069,8 +2110,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasPitch)
                 packet.ReadSingle("Pitch");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_START_ASCEND)]
@@ -2204,8 +2248,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasOrientation)
                 pos.O = packet.ReadSingle();
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_STOP_ASCEND)]
@@ -2340,8 +2387,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (bitA8)
                 packet.ReadInt32("IntA8");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.MSG_MOVE_JUMP)]
@@ -2474,8 +2524,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasPitch)
                 packet.ReadSingle("Pitch");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
 
         }
 
@@ -3275,8 +3328,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             packet.ReadSingle("Speed");
             packet.ReadXORByte(guid, 1);
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_MOVE_UPDATE_COLLISION_HEIGHT)]
@@ -3402,8 +3458,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             packet.ReadXORByte(guid, 5);
             packet.ReadXORByte(guid, 1);
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_MOVE_UPDATE_RUN_BACK_SPEED)]
@@ -3527,8 +3586,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (bit90)
                 packet.ReadSingle("Float90");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_MOVE_UPDATE_SWIM_SPEED)]
@@ -3650,8 +3712,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasTime)
                 packet.ReadInt32("Timestamp");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_MOVE_UPDATE_FLIGHT_SPEED)]
@@ -3773,8 +3838,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
                 packet.ReadInt32("IntB0");
             packet.ReadXORByte(guid, 3);
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_MOVE_UPDATE_WALK_SPEED)]
@@ -3895,8 +3963,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             packet.ReadXORByte(guid, 4);
             pos.Y = packet.ReadSingle();
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_SET_PLAY_HOVER_ANIM)]

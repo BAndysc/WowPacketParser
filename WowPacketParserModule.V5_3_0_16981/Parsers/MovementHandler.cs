@@ -12,6 +12,14 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
 {
     public static class MovementHandler
     {
+        // what the client says of its own movement: where the player (or what it steers) is. The same packets from
+        // the server are about others.
+        private static void ClientMoved(Packet packet, WowGuid mover, Vector4 position)
+        {
+            if (packet.Direction == Direction.ClientToServer)
+                packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+        }
+
         [Parser(Opcode.SMSG_BIND_POINT_UPDATE)]
         public static void HandleBindPointUpdate(Packet packet)
         {
@@ -142,8 +150,11 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
             if (isAlive)
                 packet.ReadInt32("time(isAlive)");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_LOGIN_VERIFY_WORLD)]
@@ -441,8 +452,11 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
             if (hasOrientation)
                 pos.O = packet.ReadSingle();
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_PHASE_SHIFT_CHANGE)]

@@ -12,6 +12,14 @@ namespace WowPacketParserModule.V5_4_2_17658.Parsers
 {
     public static class MovementHandler
     {
+        // what the client says of its own movement: where the player (or what it steers) is. The same packets from
+        // the server are about others.
+        private static void ClientMoved(Packet packet, WowGuid mover, Vector4 position)
+        {
+            if (packet.Direction == Direction.ClientToServer)
+                packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+        }
+
         [Parser(Opcode.SMSG_MOVE_UPDATE)]
         public static void HandlePlayerMove(Packet packet)
         {
@@ -160,8 +168,11 @@ namespace WowPacketParserModule.V5_4_2_17658.Parsers
             packet.ReadXORByte(guid, 2);
             packet.ReadXORByte(guid, 4);
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_ON_MONSTER_MOVE)]
@@ -727,8 +738,11 @@ namespace WowPacketParserModule.V5_4_2_17658.Parsers
             if (hasPitch)
                 packet.ReadSingle("Pitch");
 
-            packet.WriteGuid("Guid", guid);
+            var moverOfPacket = packet.WriteGuid("Guid", guid);
+
             packet.AddValue("Position", pos);
+
+            ClientMoved(packet, moverOfPacket, pos);
         }
 
         [Parser(Opcode.SMSG_FLIGHT_SPLINE_SYNC)]
