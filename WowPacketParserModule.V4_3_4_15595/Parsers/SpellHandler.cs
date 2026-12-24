@@ -79,8 +79,12 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 if (targetFlags.HasAnyFlag(TargetFlag.ExtraTargets))
                 {
                     var targetPointsCount = packet.ReadInt32("TargetPointsCount", idx);
+                    // a place and the full guid of who is there: not written as the place a spell is cast at
                     for (var i = 0; i < targetPointsCount; ++i)
-                        ReadTargetLocation(packet, idx, "TargetPoints", i);
+                    {
+                        packetSpellData.TargetPoints.Add(packet.ReadVector3("Location", idx, "TargetPoints", i));
+                        packet.ReadGuid("Target", idx, "TargetPoints", i);
+                    }
                 }
             }
             else
