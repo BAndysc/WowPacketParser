@@ -552,6 +552,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 Storage.LocalesQuests.Add(localesQuest, packet.TimeSpan);
             }
 
+            if (!string.IsNullOrEmpty(quest.LogTitle))
+                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 
@@ -793,6 +795,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 Storage.LocalesQuests.Add(localesQuest, packet.TimeSpan);
             }
 
+            if (!string.IsNullOrEmpty(quest.LogTitle))
+                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 
@@ -1164,6 +1168,8 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 Storage.LocalesQuests.Add(localesQuest, packet.TimeSpan);
             }
 
+            if (!string.IsNullOrEmpty(quest.LogTitle))
+                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 

@@ -353,6 +353,8 @@ namespace WowPacketParserModule.V10_0_0_46181.Parsers
                 Storage.LocalesQuests.Add(localesQuest, packet.TimeSpan);
             }
 
+            if (!string.IsNullOrEmpty(quest.LogTitle))
+                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
     }

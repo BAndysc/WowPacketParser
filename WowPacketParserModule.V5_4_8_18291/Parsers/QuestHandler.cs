@@ -272,6 +272,8 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
 
                 packet.AddSniffData(StoreNameType.Quest, id.Key, "QUERY_RESPONSE");
 
+                if (!string.IsNullOrEmpty(quest.LogTitle))
+                    packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
                 Storage.QuestTemplates.Add(quest, packet.TimeSpan);
             }
         }
