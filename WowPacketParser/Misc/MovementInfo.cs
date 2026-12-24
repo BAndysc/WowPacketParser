@@ -42,6 +42,9 @@ namespace WowPacketParser.Misc
 
         public TransportInfo Transport;
 
+        /// <summary>The way a unit is on when it is created (the readers of the older clients keep it here)</summary>
+        public WowPacketParser.Proto.MovementSplineMoveData CreationSpline;
+
         /// <summary>Of a transport: how far on its path it is, in milliseconds</summary>
         public uint? TransportPathTimer;
 

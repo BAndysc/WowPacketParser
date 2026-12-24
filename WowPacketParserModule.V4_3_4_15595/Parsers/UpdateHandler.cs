@@ -197,8 +197,8 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                         hasSplineVerticalAcceleration = packet.ReadBit("Has spline vertical acceleration", index);
                         packet.AddValue("Spline type", splineType, index);
-                        /*splineFlags =*/
-                        packet.ReadBitsE<SplineFlag434>("Spline flags", 25, index);
+                        var splineFlags = packet.ReadBitsE<SplineFlag434>("Spline flags", 25, index);
+                        moveInfo.CreationSpline = new() { Flags = splineFlags.ToUniversal() };
                     }
                 }
 
@@ -271,7 +271,8 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                     {
                         if (hasSplineVerticalAcceleration)
                             packet.ReadSingle("Spline Vertical Acceleration", index);
-                        packet.ReadUInt32("Spline Time", index);
+                        moveInfo.CreationSpline ??= new();
+                        moveInfo.CreationSpline.Elapsed = (int)packet.ReadUInt32("Spline Time", index);
                         if (splineType == SplineType.FacingAngle)
                             packet.ReadSingle("Facing Angle", index);
                         else if (splineType == SplineType.FacingTarget)
@@ -290,6 +291,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                             };
 
                             packet.AddValue("Points", wp, index, i);
+                            moveInfo.CreationSpline.Points.Add(wp);
                         }
 
                         if (splineType == SplineType.FacingSpot)
@@ -305,7 +307,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                         }
 
                         packet.ReadSingle("Spline Duration Multiplier Next", index);
-                        packet.ReadUInt32("Spline Full Time", index);
+                        moveInfo.CreationSpline.Duration = packet.ReadUInt32("Spline Full Time", index);
                         if (hasSplineStartTime)
                             packet.ReadUInt32("Spline Start time", index);
 
