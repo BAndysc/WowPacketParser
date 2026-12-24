@@ -1,3 +1,4 @@
+using System;
 ﻿using System.Linq;
 using WowPacketParser.DBC;
 using WowPacketParser.Enums;
@@ -143,9 +144,21 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         // the server are about others.
         private static void ClientMoved(Packet packet, WowGuid mover, Vector4 position)
         {
-            if (packet.Direction == Direction.ClientToServer)
-                packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+            var on = movedOn;
+            movedOn = null;
+            if (packet.Direction != Direction.ClientToServer)
+                return;
+            var move = packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+            if (on is { } transport && !transport.Guid.IsEmpty())
+            {
+                move.TransportGuid = transport.Guid;
+                move.TransportPosition = transport.Position;
+            }
         }
+
+        // what the mover of the packet which is read now stands on, and where on it
+        [ThreadStatic]
+        private static (WowGuid Guid, Vector4 Position)? movedOn;
 
         [Parser(Opcode.MSG_MOVE_HEARTBEAT)]
         public static void HandleMoveHeartbeat434(Packet packet)
@@ -231,6 +244,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasO)
@@ -348,6 +362,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -464,6 +479,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -633,6 +649,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -749,6 +766,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -867,6 +885,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -987,6 +1006,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1095,6 +1115,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1211,6 +1232,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1328,6 +1350,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1463,6 +1486,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -1567,6 +1591,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1681,6 +1706,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1808,6 +1834,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -1925,6 +1952,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
@@ -2055,6 +2083,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -2158,6 +2187,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
@@ -2275,6 +2305,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -2391,6 +2422,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
@@ -2520,6 +2552,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -2622,6 +2655,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -2741,6 +2775,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -3001,6 +3036,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -3116,6 +3152,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             packet.ReadXORByte(guid, 4);
@@ -3246,6 +3283,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -3361,6 +3399,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -3477,6 +3516,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -3597,6 +3637,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -3734,6 +3775,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -3848,6 +3890,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
@@ -3949,6 +3992,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             pos.X = packet.ReadSingle();
@@ -4089,6 +4133,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -4233,6 +4278,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -4358,6 +4404,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
@@ -4491,6 +4538,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             packet.ReadXORByte(guid, 6);
@@ -4851,6 +4899,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -4972,6 +5021,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -5091,6 +5141,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -5209,6 +5260,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -5328,6 +5380,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -5461,6 +5514,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -5581,6 +5635,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -5683,6 +5738,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             packet.ReadXORByte(guid, 4);
@@ -5820,6 +5876,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElevation)
@@ -5952,6 +6009,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -6072,6 +6130,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -6189,6 +6248,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -6307,6 +6367,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -6426,6 +6487,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasFallData)
@@ -6558,6 +6620,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -6682,6 +6745,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -6799,6 +6863,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
@@ -6914,6 +6979,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasTime)
@@ -7019,6 +7085,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasSplineElev)
@@ -7422,6 +7489,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
                 packet.WriteGuid("Transport Guid", transportGuid);
                 packet.AddValue("Transport Position", tpos);
+                movedOn = (new WowGuid64(BitConverter.ToUInt64(transportGuid, 0)), tpos);
             }
 
             if (hasPitch)
