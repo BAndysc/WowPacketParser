@@ -168,6 +168,8 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
                     transport.TransportGuid = moveInfo.Transport.Guid = packet.ReadPackedGuid128("Transport Guid", index);
                     transport.Position = moveInfo.Transport.Offset = packet.ReadVector4("Transport Position", index);
                     var seat = packet.ReadSByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     transport.Seat = (uint)seat;
                     packet.ReadInt32("Transport Time", index);
 
@@ -318,7 +320,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
                 packet.ReadPackedGuid128("CombatVictim Guid", index);
 
             if (hasServerTime)
-                packet.ReadUInt32("ServerTime", index);
+                createObject.PathTimer = packet.ReadUInt32("ServerTime", index);
 
             if (hasVehicleCreate)
             {

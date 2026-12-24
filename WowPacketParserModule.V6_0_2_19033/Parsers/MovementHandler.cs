@@ -218,7 +218,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleClientPlayerMove(Packet packet)
         {
             var stats = Substructures.MovementHandler.ReadMovementStats(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
         }
 
 
@@ -665,7 +665,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMovementAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
         }
 
         [Parser(Opcode.CMSG_MOVE_FORCE_FLIGHT_BACK_SPEED_CHANGE_ACK)]
@@ -690,7 +690,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMovementSpeedAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadSingle("Speed");
         }
 
@@ -701,7 +701,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMovementSpeedRangeAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadSingle("SpeedMin");
             packet.ReadSingle("SpeedMax");
         }
@@ -710,7 +710,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMoveRemoveMovementForceAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadPackedGuid128("TriggerGUID");
         }
 
@@ -718,7 +718,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMoveSetVehicleRecIdAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadInt32("VehicleRecID");
         }
 
@@ -741,7 +741,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMoveApplyMovementForceAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             ReadMovementForce(packet, "MovementForce");
         }
 
@@ -765,7 +765,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleMoveSetCollisionHeightAck(Packet packet)
         {
             var stats = ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadSingle("Height");
             packet.ReadInt32("MountDisplayID");
 

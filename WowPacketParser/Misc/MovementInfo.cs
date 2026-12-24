@@ -36,9 +36,14 @@ namespace WowPacketParser.Misc
             public WowGuid Guid;
 
             public Vector4 Offset;
+
+            public sbyte Seat;
         }
 
         public TransportInfo Transport;
+
+        /// <summary>Of a transport: how far on its path it is, in milliseconds</summary>
+        public uint? TransportPathTimer;
 
         public Quaternion Rotation;
 
@@ -51,5 +56,17 @@ namespace WowPacketParser.Misc
         public bool HasWpsOrRandMov; // waypoints or random movement
 
         public Vector4 PositionAsVector4 => new Vector4(Position, Orientation);
+
+        /// <summary>What a client says of its movement: where the mover is, and on what it stands.</summary>
+        public WowPacketParser.Proto.PacketClientMove ToClientMove(WowGuid mover = null)
+        {
+            var move = new WowPacketParser.Proto.PacketClientMove { Mover = mover ?? MoverGuid, Position = PositionAsVector4 };
+            if (Transport != null && Transport.Guid != null && !Transport.Guid.IsEmpty())
+            {
+                move.TransportGuid = Transport.Guid;
+                move.TransportPosition = Transport.Offset;
+            }
+            return move;
+        }
     }
 }

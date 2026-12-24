@@ -67,6 +67,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
             obj.CreateType = createType;
             obj.Movement = ReadMovementUpdateBlock434(packet, guid, index);
+            CoreParsers.UpdateHandler.FillCreateObject(createObject, obj.Movement, objType, guid);
             obj.UpdateFields = CoreParsers.UpdateHandler.ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
 
             // If this is the second time we see the same object (same guid,
@@ -348,6 +349,8 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                         packet.ReadUInt32("Transport Time 3", index);
 
                     var seat = packet.ReadSByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     packet.ReadXORByte(transportGuid, 1);
                     packet.ReadXORByte(transportGuid, 6);
                     packet.ReadXORByte(transportGuid, 2);
@@ -430,7 +433,9 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadXORByte(goTransportGuid, 7);
 
                 moveInfo.Transport.Offset.Z = packet.ReadSingle();
-                packet.ReadByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 moveInfo.Transport.Offset.O = packet.ReadSingle();
                 if (hasGOTransportTime2)
                     packet.ReadUInt32("GO Transport Time 2", index);
@@ -480,7 +485,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (transport)
-                packet.ReadUInt32("Transport path timer", index);
+                moveInfo.TransportPathTimer = (uint)packet.ReadUInt32("Transport path timer", index);
 
             return moveInfo;
         }

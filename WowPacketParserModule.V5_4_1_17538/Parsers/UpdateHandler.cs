@@ -67,6 +67,7 @@ namespace WowPacketParserModule.V5_4_1_17538.Parsers
 
             obj.CreateType = createType;
             obj.Movement = ReadMovementUpdateBlock(packet, guid, index);
+            CoreParsers.UpdateHandler.FillCreateObject(createObject, obj.Movement, objType, guid);
             obj.UpdateFields = CoreParsers.UpdateHandler.ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
             obj.DynamicUpdateFields = CoreParsers.UpdateHandler.ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index);
 
@@ -711,6 +712,8 @@ namespace WowPacketParserModule.V5_4_1_17538.Parsers
 
                     packet.ReadXORByte(transportGuid, 5);
                     var seat = packet.ReadByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     packet.ReadXORByte(transportGuid, 2);
                     moveInfo.Transport.Offset.O = packet.ReadSingle();
                     packet.ReadXORBytes(transportGuid, 4, 7);
@@ -816,7 +819,9 @@ namespace WowPacketParserModule.V5_4_1_17538.Parsers
                 moveInfo.Transport.Offset.Y = packet.ReadSingle();
                 packet.ReadXORByte(goTransportGuid, 1);
                 moveInfo.Transport.Offset.Z = packet.ReadSingle();
-                packet.ReadSByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadSByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 if (hasGOTransportTime3)
                     packet.ReadUInt32("GO Transport Time 3", index);
 

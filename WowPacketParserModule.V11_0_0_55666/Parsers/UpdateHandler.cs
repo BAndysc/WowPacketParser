@@ -771,7 +771,7 @@ namespace WowPacketParserModule.V11_0_0_55666.Parsers
                 packet.ReadPackedGuid128("CombatVictim Guid", index);
 
             if (hasServerTime)
-                packet.ReadUInt32("ServerTime", index);
+                createObject.PathTimer = packet.ReadUInt32("ServerTime", index);
 
             if (hasVehicleCreate)
             {

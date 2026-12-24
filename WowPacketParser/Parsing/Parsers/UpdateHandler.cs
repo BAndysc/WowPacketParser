@@ -89,6 +89,7 @@ namespace WowPacketParser.Parsing.Parsers
 
             obj.CreateType = createType;
             obj.Movement = ReadMovementUpdateBlock(packet, guid, index);
+            FillCreateObject(createObject, obj.Movement, objType, guid);
             obj.UpdateFields = ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
             obj.DynamicUpdateFields = ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index);
 
@@ -104,6 +105,60 @@ namespace WowPacketParser.Parsing.Parsers
 
             if (guid.HasEntry() && (objType == ObjectType.Unit || objType == ObjectType.GameObject))
                 packet.AddSniffData(Utilities.ObjectTypeToStore(objType), (int)guid.GetEntry(), "SPAWN");
+        }
+
+        /// <summary>The readers of the older clients keep where a created object is only for themselves: this tells
+        /// it (and on what it rides, how it is turned, how far a transport is on its path) to the proto output too.</summary>
+        public static void FillCreateObject(CreateObject createObject, MovementInfo moveInfo, ObjectType objType, WowGuid guid)
+        {
+            if (moveInfo == null)
+                return;
+
+            MovementUpdateTransport transport = null;
+            if (moveInfo.Transport != null && moveInfo.Transport.Guid != null && !moveInfo.Transport.Guid.IsEmpty())
+            {
+                transport = new MovementUpdateTransport
+                {
+                    TransportGuid = moveInfo.Transport.Guid,
+                    Position = moveInfo.Transport.Offset,
+                    Seat = (byte)moveInfo.Transport.Seat
+                };
+            }
+
+            // a block without a place leaves zeros
+            bool hasPlace = moveInfo.Position.X != 0 || moveInfo.Position.Y != 0 || moveInfo.Position.Z != 0;
+            if (objType is ObjectType.Unit or ObjectType.Player or ObjectType.ActivePlayer)
+            {
+                if (hasPlace)
+                {
+                    createObject.Movement = new MovementUpdate
+                    {
+                        Mover = guid,
+                        Position = moveInfo.Position,
+                        Orientation = moveInfo.Orientation,
+                        WalkSpeed = moveInfo.WalkSpeed,
+                        RunSpeed = moveInfo.RunSpeed,
+                        Transport = transport
+                    };
+                }
+            }
+            else
+            {
+                if (hasPlace)
+                    createObject.Stationary = new() { Position = moveInfo.Position, Orientation = moveInfo.Orientation };
+                if (transport != null)
+                    createObject.Transport = transport;
+            }
+
+            if (moveInfo.VehicleId != 0)
+                createObject.Vehicle = new() { VehicleId = (int)moveInfo.VehicleId };
+
+            var rotation = moveInfo.Rotation;
+            if (rotation.X != 0 || rotation.Y != 0 || rotation.Z != 0 || rotation.W != 0)
+                createObject.Rotation = rotation;
+
+            if (moveInfo.TransportPathTimer.HasValue)
+                createObject.PathTimer = moveInfo.TransportPathTimer.Value;
         }
 
         public static WoWObject CreateObject(ObjectType objType, WowGuid guid, uint map)
@@ -1043,6 +1098,8 @@ namespace WowPacketParser.Parsing.Parsers
                     moveInfo.Transport.Offset.O = packet.ReadSingle();
                     moveInfo.Transport.Offset.Y = packet.ReadSingle();
                     var seat = packet.ReadSByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     packet.ReadXORByte(transportGuid, 7);
                     if (hasTransportTime2)
                         packet.ReadUInt32("Transport Time 2", index);
@@ -1182,7 +1239,9 @@ namespace WowPacketParser.Parsing.Parsers
                 moveInfo.Transport = new MovementInfo.TransportInfo();
                 packet.ReadXORByte(goTransportGuid, 3);
                 packet.ReadXORByte(goTransportGuid, 1);
-                packet.ReadSByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadSByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 moveInfo.Transport.Offset.Z = packet.ReadSingle();
                 packet.ReadXORByte(goTransportGuid, 2);
                 packet.ReadXORByte(goTransportGuid, 7);
@@ -1223,7 +1282,7 @@ namespace WowPacketParser.Parsing.Parsers
             }
 
             if (transport)
-                packet.ReadUInt32("Transport Path Timer", index);
+                moveInfo.TransportPathTimer = (uint)packet.ReadUInt32("Transport Path Timer", index);
 
             if (bit644)
                 packet.ReadUInt32("field162", index);
@@ -1534,6 +1593,8 @@ namespace WowPacketParser.Parsing.Parsers
                     moveInfo.Transport.Offset.Y = packet.ReadSingle();
                     moveInfo.Transport.Offset.X = packet.ReadSingle();
                     var seat = packet.ReadSByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     packet.ReadXORByte(transportGuid, 7);
                     packet.ReadXORByte(transportGuid, 3);
                     if (hasTransportTime3)
@@ -1684,7 +1745,9 @@ namespace WowPacketParser.Parsing.Parsers
 
                 packet.ReadXORByte(goTransportGuid, 1);
                 moveInfo.Transport.Offset.Z = packet.ReadSingle();
-                packet.ReadSByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadSByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 if (hasGOTransportTime2)
                     packet.ReadUInt32("GO Transport Time 2", index);
 
@@ -1713,7 +1776,7 @@ namespace WowPacketParser.Parsing.Parsers
             }
 
             if (transport)
-                packet.ReadUInt32("Transport path timer", index);
+                moveInfo.TransportPathTimer = (uint)packet.ReadUInt32("Transport path timer", index);
 
             if (hasGameObjectRotation)
                 moveInfo.Rotation = packet.ReadPackedQuaternion("GameObject Rotation", index);
@@ -1979,6 +2042,8 @@ namespace WowPacketParser.Parsing.Parsers
                     packet.AddValue("Transport GUID", moveInfo.Transport.Guid, index);
                     packet.AddValue("Transport Position", moveInfo.Transport.Offset, index);
                     var seat = packet.ReadByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     packet.ReadInt32("Transport Time", index);
 
                     if (moveInfo.Transport.Guid.HasEntry() && moveInfo.Transport.Guid.GetHighType() == HighGuidType.Vehicle &&
@@ -2077,7 +2142,9 @@ namespace WowPacketParser.Parsing.Parsers
                 if (hasGOTransportTime2)
                     packet.ReadUInt32("GO Transport Time 2", index);
 
-                packet.ReadByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 packet.ReadXORByte(goTransportGuid, 7);
                 packet.ReadXORByte(goTransportGuid, 1);
                 packet.ReadXORByte(goTransportGuid, 0);
@@ -2300,7 +2367,9 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.ReadXORByte(goTransportGuid, 7);
 
                 moveInfo.Transport.Offset.Z = packet.ReadSingle();
-                packet.ReadByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 moveInfo.Transport.Offset.X = packet.ReadSingle();
                 moveInfo.Transport.Offset.Y = packet.ReadSingle();
 
@@ -2394,6 +2463,8 @@ namespace WowPacketParser.Parsing.Parsers
                         packet.ReadInt32("Transport Time 2", index);
 
                     var seat = packet.ReadByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     moveInfo.Transport.Offset.O = packet.ReadSingle();
                     packet.ReadXORByte(transportGuid, 7);
                     moveInfo.Transport.Offset.Y = packet.ReadSingle();
@@ -2715,7 +2786,9 @@ namespace WowPacketParser.Parsing.Parsers
                 if (hasGOTransportTime2)
                     packet.ReadInt32("GO Transport Time 2", index);
 
-                packet.ReadByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 packet.ReadXORByte(goTransportGuid, 3);
                 moveInfo.Transport.Offset.Y = packet.ReadSingle();
                 moveInfo.Transport.Offset.O = packet.ReadSingle();
@@ -2805,6 +2878,8 @@ namespace WowPacketParser.Parsing.Parsers
 
                     moveInfo.Transport.Offset.Y = packet.ReadSingle();
                     var seat = packet.ReadByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     moveInfo.Transport.Offset.O = packet.ReadSingle();
                     if (hasTransportTime2)
                         packet.ReadInt32("Transport Time 2", index);
@@ -3092,7 +3167,7 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.ReadPackedGuid("Target GUID", index);
 
             if (flags.HasAnyFlag(UpdateFlag.Transport))
-                packet.ReadUInt32("Transport unk timer", index);
+                moveInfo.TransportPathTimer = (uint)packet.ReadUInt32("Transport unk timer", index);
 
             if (flags.HasAnyFlag(UpdateFlag.Vehicle))
             {

@@ -190,14 +190,14 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandleMovementAck(Packet packet)
         {
             var stats = V6_0_2_19033.Parsers.MovementHandler.ReadMovementAck(packet, "MovementAck");
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
         }
 
         [Parser(Opcode.CMSG_MOVE_KNOCK_BACK_ACK, ClientVersionBuild.V7_2_0_23826)]
         public static void HandleMoveKnockBackAck(Packet packet)
         {
             var stats = V6_0_2_19033.Parsers.MovementHandler.ReadMovementAck(packet, "MovementAck");
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
 
             packet.ResetBitReader();
 
@@ -217,7 +217,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandleMovementSpeedAck(Packet packet)
         {
             var stats = V6_0_2_19033.Parsers.MovementHandler.ReadMovementAck(packet, "MovementAck");
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadSingle("Speed");
         }
 
@@ -225,7 +225,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandleMoveSetCollisionHeightAck(Packet packet)
         {
             var stats = V6_0_2_19033.Parsers.MovementHandler.ReadMovementAck(packet, "MovementAck");
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadSingle("Height");
             packet.ReadInt32("MountDisplayID");
 
@@ -429,7 +429,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandleMoveSetVehicleRecIdAck(Packet packet)
         {
             var stats = V6_0_2_19033.Parsers.MovementHandler.ReadMovementAck(packet);
-            packet.Holder.ClientMove = new() { Mover = stats.MoverGuid, Position = stats.PositionAsVector4 };
+            packet.Holder.ClientMove = stats.ToClientMove();
             packet.ReadInt32("VehicleRecID");
         }
 

@@ -1393,7 +1393,7 @@ namespace WowPacketParser.Parsing.Parsers
             var info = ReadMovementInfo(packet, guid);
             // what the client says of its own movement: where the player (or what it steers) is
             if (packet.Direction == Direction.ClientToServer && guid != null && !guid.IsEmpty() && info != null)
-                packet.Holder.ClientMove = new() { Mover = guid, Position = info.PositionAsVector4 };
+                packet.Holder.ClientMove = info.ToClientMove(guid);
 
             if (packet.Opcode != Opcodes.GetOpcode(Opcode.MSG_MOVE_KNOCK_BACK, Direction.Bidirectional))
                 return;

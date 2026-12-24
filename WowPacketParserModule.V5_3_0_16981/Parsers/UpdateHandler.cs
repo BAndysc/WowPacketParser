@@ -67,6 +67,7 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
 
             obj.CreateType = createType;
             obj.Movement = ReadMovementUpdateBlock(packet, guid, index);
+            CoreParsers.UpdateHandler.FillCreateObject(createObject, obj.Movement, objType, guid);
             obj.UpdateFields = CoreParsers.UpdateHandler.ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
             obj.DynamicUpdateFields = CoreParsers.UpdateHandler.ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index);
 
@@ -512,6 +513,8 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
                     moveInfo.Transport.Offset.Y = packet.ReadSingle();
                     packet.ReadUInt32("Transport Time", index);
                     var seat = packet.ReadByte("Transport Seat", index);
+                    if (moveInfo.Transport != null)
+                        moveInfo.Transport.Seat = (sbyte)seat;
                     packet.ReadXORBytes(transportGuid, 3, 1, 6);
                     if (hasTransportTime2)
                         packet.ReadUInt32("Transport Time 2", index);
@@ -730,7 +733,9 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
                     packet.ReadUInt32("GO Transport Time 3", index);
 
                 packet.ReadXORByte(goTransportGuid, 3);
-                packet.ReadSByte("GO Transport Seat", index);
+                var seatOnTransport = (sbyte)packet.ReadSByte("GO Transport Seat", index);
+                if (moveInfo.Transport != null)
+                    moveInfo.Transport.Seat = seatOnTransport;
                 packet.ReadXORByte(goTransportGuid, 1);
                 moveInfo.Transport.Offset.Z = packet.ReadSingle();
                 moveInfo.Transport.Offset.O = packet.ReadSingle();
@@ -836,7 +841,7 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
             }
 
             if (transport)
-                packet.ReadInt32("Transport path timer", index);
+                moveInfo.TransportPathTimer = (uint)packet.ReadInt32("Transport path timer", index);
 
             if (bit3F0)
                 for (var i = 0; i < bits3F4; ++i)

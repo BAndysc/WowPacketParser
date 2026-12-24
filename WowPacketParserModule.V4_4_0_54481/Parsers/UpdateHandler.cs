@@ -1403,7 +1403,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 packet.ReadPackedGuid128("CombatVictim Guid", index);
 
             if (hasServerTime)
-                packet.ReadUInt32("ServerTime", index);
+                createObject.PathTimer = packet.ReadUInt32("ServerTime", index);
 
             if (hasVehicleCreate)
             {
