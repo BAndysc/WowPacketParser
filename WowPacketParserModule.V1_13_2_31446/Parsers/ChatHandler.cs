@@ -60,6 +60,7 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             
             chatPacket.Text = text.Text;
             chatPacket.Sender = text.SenderGUID.ToUniversalGuid();
+            chatPacket.SenderName = text.SenderName ?? "";
             chatPacket.Target = text.ReceiverGUID?.ToUniversalGuid();
             chatPacket.Language = (int) text.Language;
             chatPacket.Type = (int) text.Type;

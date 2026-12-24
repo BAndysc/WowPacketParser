@@ -170,6 +170,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             
             chatPacket.Text = text.Text;
             chatPacket.Sender = text.SenderGUID.ToUniversalGuid();
+            chatPacket.SenderName = text.SenderName ?? "";
             chatPacket.Target = text.ReceiverGUID.ToUniversalGuid();
             chatPacket.Language = (int?) text.Language ?? 0;
             chatPacket.Type = (int) text.Type;
