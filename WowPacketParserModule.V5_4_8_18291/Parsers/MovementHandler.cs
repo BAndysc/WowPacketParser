@@ -334,6 +334,8 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
             // from the server are about others.
             if (packet.Direction == Direction.ClientToServer && pos.X != 0 && pos.Y != 0 && pos.Z != 0)
                 packet.Holder.ClientMove = new() { Mover = mover, Position = pos };
+            else if (packet.Direction == Direction.ServerToClient && pos.X != 0 && pos.Y != 0 && pos.Z != 0)
+                packet.Holder.UnitMove = new() { Mover = mover, Position = pos }; // the server tells of somebody else
         }
 
         [Parser(Opcode.MSG_MOVE_FALL_LAND)]

@@ -17,6 +17,8 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
         {
             if (packet.Direction == Direction.ClientToServer)
                 packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+            else if (packet.Direction == Direction.ServerToClient)
+                packet.Holder.UnitMove = new() { Mover = mover, Position = position }; // the server tells of somebody else
         }
 
         [Parser(Opcode.SMSG_LOGIN_VERIFY_WORLD)]

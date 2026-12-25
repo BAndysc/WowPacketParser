@@ -18,6 +18,8 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
         {
             if (packet.Direction == Direction.ClientToServer)
                 packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+            else if (packet.Direction == Direction.ServerToClient)
+                packet.Holder.UnitMove = new() { Mover = mover, Position = position }; // the server tells of somebody else
         }
 
         [Parser(Opcode.SMSG_BIND_POINT_UPDATE)]
