@@ -29,6 +29,8 @@ namespace WowPacketParser.Loading
         private DateTime _startTime;
         private uint _startTickCount;
         private int _snifferId;
+        // a sniffer which writes the opcode of what the client sends a second time, before the data
+        private bool _repeatsClientOpcode;
         private short _snifferVersion;
 
         public BinaryPacketReader(SniffType type, string fileName, Encoding encoding)
@@ -98,6 +100,7 @@ namespace WowPacketParser.Loading
                     _startTickCount = _reader.ReadUInt32();                                 // start tick count
                     additionalLength = _reader.ReadInt32();
                     var optionalData = _reader.ReadBytes(additionalLength);
+                    _repeatsClientOpcode = Encoding.ASCII.GetString(optionalData).StartsWith("T-Sniffer");
                     if (_snifferId == 'S') // WSTC
                     {
                         // versions 1.5 and older store human readable sniffer description string in header
@@ -295,6 +298,10 @@ namespace WowPacketParser.Loading
 
                         opcode = _reader.ReadInt32();
                         data = _reader.ReadBytes(length - 4);
+                        // (only when it is there: the two bytes are the opcode again)
+                        if (_repeatsClientOpcode && direction == Direction.ClientToServer && data.Length >= 2 &&
+                            (data[0] | data[1] << 8) == opcode)
+                            data = data.AsSpan(2).ToArray();
                         break;
                     }
                     default:
