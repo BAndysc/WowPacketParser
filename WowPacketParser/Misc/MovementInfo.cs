@@ -66,7 +66,9 @@ namespace WowPacketParser.Misc
             var move = new WowPacketParser.Proto.PacketClientMove { Mover = mover ?? MoverGuid, Position = PositionAsVector4 };
             // the flags got other numbers with 4.0
             bool newer = ClientVersion.AddedInVersion(WowPacketParser.Enums.ClientVersionBuild.V4_0_1_13164);
-            move.Flying = (Flags & (newer ? (uint)WowPacketParser.Enums.v4.MovementFlag.Flying : (uint)WowPacketParser.Enums.MovementFlag.Flying)) != 0;
+            // (before 2.0 nobody flew: that bit said something else)
+            if (newer || ClientVersion.AddedInVersion(WowPacketParser.Enums.ClientVersionBuild.V2_0_1_6180))
+                move.Flying = (Flags & (newer ? (uint)WowPacketParser.Enums.v4.MovementFlag.Flying : (uint)WowPacketParser.Enums.MovementFlag.Flying)) != 0;
             move.Swimming = (Flags & (newer ? (uint)WowPacketParser.Enums.v4.MovementFlag.Swimming : (uint)WowPacketParser.Enums.MovementFlag.Swimming)) != 0;
             if (Transport != null && Transport.Guid != null && !Transport.Guid.IsEmpty())
             {
@@ -80,7 +82,9 @@ namespace WowPacketParser.Misc
         public WowPacketParser.Proto.PacketUnitMove ToUnitMove(WowGuid mover = null)
         {
             var own = ToClientMove(mover);
-            var move = new WowPacketParser.Proto.PacketUnitMove { Mover = own.Mover, Position = own.Position, Flying = own.Flying, Swimming = own.Swimming };
+            var move = new WowPacketParser.Proto.PacketUnitMove { Mover = own.Mover, Position = own.Position, Swimming = own.Swimming };
+            if (own.HasFlying)
+                move.Flying = own.Flying;
             if (own.TransportGuid != null)
             {
                 move.TransportGuid = own.TransportGuid;
