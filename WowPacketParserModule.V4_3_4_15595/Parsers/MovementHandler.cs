@@ -149,7 +149,18 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             uint flags = movedFlags;
             movedFlags = 0;
             if (packet.Direction != Direction.ClientToServer)
+            {
+                // the server tells of somebody else
+                var other = packet.Holder.UnitMove = new() { Mover = mover, Position = position };
+                other.Flying = (flags & (uint)WowPacketParser.Enums.v4.MovementFlag.Flying) != 0;
+                other.Swimming = (flags & (uint)WowPacketParser.Enums.v4.MovementFlag.Swimming) != 0;
+                if (on is { } carrier && !carrier.Guid.IsEmpty())
+                {
+                    other.TransportGuid = carrier.Guid;
+                    other.TransportPosition = carrier.Position;
+                }
                 return;
+            }
             var move = packet.Holder.ClientMove = new() { Mover = mover, Position = position };
             move.Flying = (flags & (uint)WowPacketParser.Enums.v4.MovementFlag.Flying) != 0;
             move.Swimming = (flags & (uint)WowPacketParser.Enums.v4.MovementFlag.Swimming) != 0;

@@ -756,7 +756,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_MOVE_UPDATE)]
         public static void HandlePlayerMove(Packet packet)
         {
-            ReadMovementStats(packet, "MovementStats");
+            var stats = ReadMovementStats(packet, "MovementStats");
+            packet.Holder.UnitMove = stats.ToUnitMove();
         }
 
         [Parser(Opcode.SMSG_MOVE_UPDATE_TELEPORT)]

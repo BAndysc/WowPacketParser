@@ -226,7 +226,8 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_MOVE_UPDATE)]
         public static void HandlePlayerMove(Packet packet)
         {
-            Substructures.MovementHandler.ReadMovementStats(packet, "MovementStats");
+            var stats = Substructures.MovementHandler.ReadMovementStats(packet, "MovementStats");
+            packet.Holder.UnitMove = stats.ToUnitMove();
         }
 
         public static void ReadMonsterSplineFilter(Packet packet, params object[] indexes)

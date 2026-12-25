@@ -1394,6 +1394,8 @@ namespace WowPacketParser.Parsing.Parsers
             // what the client says of its own movement: where the player (or what it steers) is
             if (packet.Direction == Direction.ClientToServer && guid != null && !guid.IsEmpty() && info != null)
                 packet.Holder.ClientMove = info.ToClientMove(guid);
+            else if (packet.Direction == Direction.ServerToClient && guid != null && !guid.IsEmpty() && info != null)
+                packet.Holder.UnitMove = info.ToUnitMove(guid); // the server tells of somebody else
 
             if (packet.Opcode != Opcodes.GetOpcode(Opcode.MSG_MOVE_KNOCK_BACK, Direction.Bidirectional))
                 return;

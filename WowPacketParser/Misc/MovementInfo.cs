@@ -75,5 +75,18 @@ namespace WowPacketParser.Misc
             }
             return move;
         }
+
+        /// <summary>What the server says of the movement of somebody else: the same things.</summary>
+        public WowPacketParser.Proto.PacketUnitMove ToUnitMove(WowGuid mover = null)
+        {
+            var own = ToClientMove(mover);
+            var move = new WowPacketParser.Proto.PacketUnitMove { Mover = own.Mover, Position = own.Position, Flying = own.Flying, Swimming = own.Swimming };
+            if (own.TransportGuid != null)
+            {
+                move.TransportGuid = own.TransportGuid;
+                move.TransportPosition = own.TransportPosition;
+            }
+            return move;
+        }
     }
 }
