@@ -64,6 +64,10 @@ namespace WowPacketParser.Misc
         public WowPacketParser.Proto.PacketClientMove ToClientMove(WowGuid mover = null)
         {
             var move = new WowPacketParser.Proto.PacketClientMove { Mover = mover ?? MoverGuid, Position = PositionAsVector4 };
+            // the flags got other numbers with 4.0
+            bool newer = ClientVersion.AddedInVersion(WowPacketParser.Enums.ClientVersionBuild.V4_0_1_13164);
+            move.Flying = (Flags & (newer ? (uint)WowPacketParser.Enums.v4.MovementFlag.Flying : (uint)WowPacketParser.Enums.MovementFlag.Flying)) != 0;
+            move.Swimming = (Flags & (newer ? (uint)WowPacketParser.Enums.v4.MovementFlag.Swimming : (uint)WowPacketParser.Enums.MovementFlag.Swimming)) != 0;
             if (Transport != null && Transport.Guid != null && !Transport.Guid.IsEmpty())
             {
                 move.TransportGuid = Transport.Guid;

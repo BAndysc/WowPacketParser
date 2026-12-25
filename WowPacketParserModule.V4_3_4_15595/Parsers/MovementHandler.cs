@@ -146,9 +146,13 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         {
             var on = movedOn;
             movedOn = null;
+            uint flags = movedFlags;
+            movedFlags = 0;
             if (packet.Direction != Direction.ClientToServer)
                 return;
             var move = packet.Holder.ClientMove = new() { Mover = mover, Position = position };
+            move.Flying = (flags & (uint)WowPacketParser.Enums.v4.MovementFlag.Flying) != 0;
+            move.Swimming = (flags & (uint)WowPacketParser.Enums.v4.MovementFlag.Swimming) != 0;
             if (on is { } transport && !transport.Guid.IsEmpty())
             {
                 move.TransportGuid = transport.Guid;
@@ -159,6 +163,10 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         // what the mover of the packet which is read now stands on, and where on it
         [ThreadStatic]
         private static (WowGuid Guid, Vector4 Position)? movedOn;
+
+        // the movement flags of the packet which is read now
+        [ThreadStatic]
+        private static uint movedFlags;
 
         [Parser(Opcode.MSG_MOVE_HEARTBEAT)]
         public static void HandleMoveHeartbeat434(Packet packet)
@@ -210,7 +218,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -326,7 +334,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -447,7 +455,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 6, 7, 2, 0, 4, 1, 5, 3);
 
@@ -611,7 +619,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -728,7 +736,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -832,7 +840,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             guid[4] = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasTrans)
             {
@@ -967,7 +975,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -1080,7 +1088,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -1200,7 +1208,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 3, 7, 0, 5, 2, 6, 4, 1);
 
@@ -1314,7 +1322,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -1436,7 +1444,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 1, 7, 0, 6, 4, 3, 5, 2);
 
@@ -1550,7 +1558,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -1668,7 +1676,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -1799,7 +1807,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -1916,7 +1924,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -2035,7 +2043,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -2152,7 +2160,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -2267,7 +2275,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -2384,7 +2392,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -2508,7 +2516,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 0, 4, 7, 5, 6, 3, 2, 1);
 
@@ -2621,7 +2629,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -2737,7 +2745,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -2981,7 +2989,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             var hasFallData = packet.ReadBit("Has fall data");
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasTrans)
             {
@@ -3248,7 +3256,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 3, 6, 0, 7, 4, 1, 5, 2);
 
@@ -3363,7 +3371,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -3484,7 +3492,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 2, 0, 4, 7, 5, 1, 3, 6);
 
@@ -3602,7 +3610,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 6, 3, 1, 5, 2, 4, 7, 0);
 
@@ -3722,7 +3730,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 7, 4, 5, 6, 0, 1, 2, 3);
 
@@ -3844,7 +3852,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 3, 2, 0, 4, 1, 5, 7, 6);
 
@@ -4860,7 +4868,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -4985,7 +4993,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -5108,7 +5116,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 5, 6, 1, 7, 3, 0, 2, 4);
 
@@ -5225,7 +5233,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -5348,7 +5356,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 2, 0, 6, 5, 1, 3, 4, 7);
 
@@ -5462,7 +5470,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -5582,7 +5590,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -5974,7 +5982,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
@@ -6097,7 +6105,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 7, 1, 0, 6, 2, 4, 5, 3);
 
@@ -6215,7 +6223,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 4, 0, 1, 7, 5, 2, 3, 6);
 
@@ -6335,7 +6343,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             packet.ParseBitStream(guid, 6, 1, 7, 0, 5, 4, 3, 2);
 
@@ -6449,7 +6457,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -6570,7 +6578,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -6687,7 +6695,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -6794,7 +6802,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             var hasFallData = packet.ReadBit("Has fall data");
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasTrans)
             {
@@ -6930,7 +6938,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 hasFallDirection = packet.ReadBit();
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasMovementFlags2)
                 packet.ReadBitsE<MovementFlagExtra>("Extra Movement Flags", 12);
@@ -7046,7 +7054,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             }
 
             if (hasMovementFlags)
-                packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
+                movedFlags = (uint)packet.ReadBitsE<WowPacketParser.Enums.v4.MovementFlag>("Movement Flags", 30);
 
             if (hasFallData)
                 hasFallDirection = packet.ReadBit();
