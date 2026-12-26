@@ -26,7 +26,8 @@ namespace WowPacketParser.PacketStructures
         {
             return new UniversalGuid()
             {
-                Entry = guid.GetEntry(),
+                // these guids of pets have the number of the pet there, not the entry of the creature
+                Entry = guid.GetHighType() == HighGuidType.Pet ? 0 : guid.GetEntry(),
                 Type = (UniversalHighGuid)(int)guid.GetHighType(),
                 Guid64 = new UniversalGuid64()
                 {
