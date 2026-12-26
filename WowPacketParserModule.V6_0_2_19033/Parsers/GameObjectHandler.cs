@@ -142,15 +142,16 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_GAME_OBJECT_DESPAWN)]
         public static void HandleGameObjectDespawn(Packet packet)
         {
-            packet.ReadPackedGuid128("ObjectGUID");
+            packet.Holder.GameObjectDespawn = new() { GameObject = packet.ReadPackedGuid128("ObjectGUID") };
         }
 
         [Parser(Opcode.SMSG_GAME_OBJECT_ACTIVATE_ANIM_KIT)]
         public static void HandleGameObjectActivateAnimKit(Packet packet)
         {
-            packet.ReadPackedGuid128("ObjectGUID");
-            packet.ReadInt32("AnimKitID");
-            packet.ReadBit("Maintain");
+            var animKit = packet.Holder.GameObjectAnimKit = new();
+            animKit.GameObject = packet.ReadPackedGuid128("ObjectGUID");
+            animKit.AnimKit = (uint)packet.ReadInt32("AnimKitID");
+            animKit.Maintain = packet.ReadBit("Maintain");
         }
 
         [Parser(Opcode.SMSG_GAME_OBJECT_PLAY_SPELL_VISUAL)]

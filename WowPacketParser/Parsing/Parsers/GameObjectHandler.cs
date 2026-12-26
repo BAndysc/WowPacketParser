@@ -106,6 +106,11 @@ namespace WowPacketParser.Parsing.Parsers
         }
 
         [Parser(Opcode.SMSG_GAMEOBJECT_DESPAWN_ANIM)]
+        public static void HandleGODespawnAnim(Packet packet)
+        {
+            packet.Holder.GameObjectDespawn = new() { GameObject = packet.ReadGuid("GUID") };
+        }
+
         [Parser(Opcode.SMSG_PAGE_TEXT)]
         [Parser(Opcode.SMSG_GAME_OBJECT_RESET_STATE)]
         public static void HandleGOMisc(Packet packet)
@@ -140,8 +145,9 @@ namespace WowPacketParser.Parsing.Parsers
         {
             var guid = packet.StartBitStream(5, 1, 0, 4, 7, 2, 3, 6);
             packet.ParseBitStream(guid, 5, 1, 0, 3, 4, 6, 2, 7);
-            packet.WriteGuid("Guid", guid);
-            packet.ReadInt32("Anim");
+            var animKit = packet.Holder.GameObjectAnimKit = new();
+            animKit.GameObject = packet.WriteGuid("Guid", guid);
+            animKit.AnimKit = (uint)packet.ReadInt32("Anim");
         }
     }
 }

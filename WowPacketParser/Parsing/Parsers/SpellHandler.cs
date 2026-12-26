@@ -929,8 +929,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_PLAY_SPELL_IMPACT)]
         public static void HandleCastVisual(Packet packet)
         {
-            packet.ReadGuid("Caster GUID");
-            packet.ReadUInt32("SpellVisualKit ID");
+            var kit = packet.Holder.PlaySpellVisualKit = new();
+            kit.Unit = packet.ReadGuid("Caster GUID");
+            kit.KitRecId = (int)packet.ReadUInt32("SpellVisualKit ID");
         }
 
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL_KIT, ClientVersionBuild.V4_3_0_15005, ClientVersionBuild.V4_3_4_15595)]

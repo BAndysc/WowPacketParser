@@ -34,15 +34,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_GAME_OBJECT_ACTIVATE_ANIM_KIT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleGameObjectActivateAnimKit(Packet packet)
         {
-            packet.ReadPackedGuid128("ObjectGUID");
-            packet.ReadInt32("AnimKitID");
-            packet.ReadBit("Maintain");
+            var animKit = packet.Holder.GameObjectAnimKit = new();
+            animKit.GameObject = packet.ReadPackedGuid128("ObjectGUID");
+            animKit.AnimKit = (uint)packet.ReadInt32("AnimKitID");
+            animKit.Maintain = packet.ReadBit("Maintain");
         }
 
         [Parser(Opcode.SMSG_GAME_OBJECT_DESPAWN, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleGameObjectDespawn(Packet packet)
         {
-            packet.ReadPackedGuid128("ObjectGUID");
+            packet.Holder.GameObjectDespawn = new() { GameObject = packet.ReadPackedGuid128("ObjectGUID") };
         }
 
         [Parser(Opcode.SMSG_DESTRUCTIBLE_BUILDING_DAMAGE, ClientVersionBuild.V3_4_4_59817)]

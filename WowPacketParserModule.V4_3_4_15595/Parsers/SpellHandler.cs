@@ -270,13 +270,14 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL)]
         public static void HandlePlaySpellVisual(Packet packet)
         {
-            packet.ReadSingle("TargetPositionZ");
-            packet.ReadInt32("SpellVisualID");
+            var visual = packet.Holder.PlaySpellVisual = new();
+            var z = packet.ReadSingle("TargetPositionZ");
+            visual.SpellVisual = (uint)packet.ReadInt32("SpellVisualID");
             packet.ReadInt16("MissReason");
-            packet.ReadSingle("TravelSpeed");
-            packet.ReadSingle("TargetPositionX");
+            visual.TravelSpeed = packet.ReadSingle("TravelSpeed");
+            var x = packet.ReadSingle("TargetPositionX");
             packet.ReadInt16("ReflectStatus");
-            packet.ReadSingle("TargetPositionY");
+            var y = packet.ReadSingle("TargetPositionY");
 
             var guid1 = new byte[8];
             var guid2 = new byte[8];
@@ -291,7 +292,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             guid2[6] = packet.ReadBit();
 
             guid2[0] = packet.ReadBit();
-            packet.ReadBit("SpeedAsTime");
+            visual.SpeedAsTime = packet.ReadBit("SpeedAsTime");
             guid1[6] = packet.ReadBit();
             guid2[7] = packet.ReadBit();
             guid1[5] = packet.ReadBit();
@@ -318,8 +319,9 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             packet.ReadXORByte(guid1, 2);
             packet.ReadXORByte(guid2, 3);
 
-            packet.WriteGuid("Source", guid1);
-            packet.WriteGuid("Target", guid2);
+            visual.Source = packet.WriteGuid("Source", guid1);
+            visual.Target = packet.WriteGuid("Target", guid2);
+            visual.TargetPosition = new Vector3(x, y, z);
         }
     }
 }

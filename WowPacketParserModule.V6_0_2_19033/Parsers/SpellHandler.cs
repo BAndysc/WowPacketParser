@@ -534,20 +534,21 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL)]
         public static void HandleCastVisual(Packet packet)
         {
-            packet.ReadPackedGuid128("Source");
-            packet.ReadPackedGuid128("Target");
+            var visual = packet.Holder.PlaySpellVisual = new();
+            visual.Source = packet.ReadPackedGuid128("Source");
+            visual.Target = packet.ReadPackedGuid128("Target");
 
-            packet.ReadVector3("TargetPosition");
+            visual.TargetPosition = packet.ReadVector3("TargetPosition");
 
-            packet.ReadInt32("SpellVisualID");
-            packet.ReadSingle("TravelSpeed");
+            visual.SpellVisual = (uint)packet.ReadInt32("SpellVisualID");
+            visual.TravelSpeed = packet.ReadSingle("TravelSpeed");
 
             packet.ReadInt16("MissReason");
             packet.ReadInt16("ReflectStatus");
 
             packet.ReadSingle("Orientation");
 
-            packet.ReadBit("SpeedAsTime");
+            visual.SpeedAsTime = packet.ReadBit("SpeedAsTime");
         }
 
         [Parser(Opcode.SMSG_PLAY_SPELL_VISUAL_KIT)]
@@ -854,14 +855,15 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_PLAY_ORPHAN_SPELL_VISUAL)]
         public static void HandlePlayOrphanSpellVisual(Packet packet)
         {
-            packet.ReadVector3("SourceLocation");
+            var visual = packet.Holder.PlaySpellVisual = new();
+            visual.SourcePosition = packet.ReadVector3("SourceLocation");
             packet.ReadVector3("SourceOrientation");
-            packet.ReadVector3("TargetLocation");
-            packet.ReadPackedGuid128("Target");
-            packet.ReadInt32("SpellVisualID");
-            packet.ReadSingle("TravelSpeed");
-            packet.ReadSingle("UnkFloat");
-            packet.ReadBit("SpeedAsTime");
+            visual.TargetPosition = packet.ReadVector3("TargetLocation");
+            visual.Target = packet.ReadPackedGuid128("Target");
+            visual.SpellVisual = (uint)packet.ReadInt32("SpellVisualID");
+            visual.TravelSpeed = packet.ReadSingle("TravelSpeed");
+            visual.LaunchDelay = packet.ReadSingle("LaunchDelay");
+            visual.SpeedAsTime = packet.ReadBit("SpeedAsTime");
         }
 
         [Parser(Opcode.SMSG_CANCEL_ORPHAN_SPELL_VISUAL)]
