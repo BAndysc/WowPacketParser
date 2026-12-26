@@ -1,35 +1,40 @@
 ﻿using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V4_4_0_54481.Parsers
 {
     public static class LootHandler
     {
-        public static void ReadLootItem(Packet packet, params object[] indexes)
+        public static LootItem ReadLootItem(Packet packet, params object[] indexes)
         {
+            var item = new LootItem();
             packet.ResetBitReader();
 
             packet.ReadBits("ItemType", 2, indexes);
             packet.ReadBits("ItemUiType", 3, indexes);
             packet.ReadBit("CanTradeToTapList", indexes);
 
-            Substructures.ItemHandler.ReadItemInstance(packet, indexes, "ItemInstance");
+            item.Item = Substructures.ItemHandler.ReadItemInstance(packet, indexes, "ItemInstance").ItemID;
 
-            packet.ReadUInt32("Quantity", indexes);
+            item.Quantity = packet.ReadUInt32("Quantity", indexes);
             packet.ReadByte("LootItemType", indexes);
-            packet.ReadByte("LootListID", indexes);
+            item.ListId = packet.ReadByte("LootListID", indexes);
+            return item;
         }
 
-        public static void ReadCurrenciesData(Packet packet, params object[] idx)
+        public static LootItem ReadCurrenciesData(Packet packet, params object[] idx)
         {
-            packet.ReadUInt32("CurrencyID", idx);
-            packet.ReadUInt32("Quantity", idx);
-            packet.ReadByte("LootListId", idx);
+            var item = new LootItem { IsCurrency = true };
+            item.Item = (int)packet.ReadUInt32("CurrencyID", idx);
+            item.Quantity = packet.ReadUInt32("Quantity", idx);
+            item.ListId = packet.ReadByte("LootListId", idx);
 
             packet.ResetBitReader();
 
             packet.ReadBits("UiType", 3, idx);
+            return item;
         }
 
         [Parser(Opcode.SMSG_AE_LOOT_TARGETS)]
@@ -95,14 +100,15 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_LOOT_RESPONSE)]
         public static void HandleLootResponse(Packet packet)
         {
-            packet.ReadPackedGuid128("Owner");
-            packet.ReadPackedGuid128("LootObj");
+            var loot = packet.Holder.LootResponse = new PacketLootResponse();
+            loot.Owner = packet.ReadPackedGuid128("Owner").ToUniversalGuid();
+            loot.LootObject = packet.ReadPackedGuid128("LootObj").ToUniversalGuid();
             packet.ReadByteE<LootError>("FailureReason");
-            packet.ReadByteE<LootType>("AcquireReason");
+            loot.Reason = (uint)packet.ReadByteE<LootType>("AcquireReason");
             packet.ReadByteE<LootMethod>("LootMethod");
             packet.ReadByteE<ItemQuality>("Threshold");
 
-            packet.ReadUInt32("Coins");
+            loot.Coins = packet.ReadUInt32("Coins");
 
             var itemCount = packet.ReadUInt32("ItemCount");
             var currencyCount = packet.ReadUInt32("CurrencyCount");
@@ -114,10 +120,10 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadBit("Unused_440");
 
             for (var i = 0; i < itemCount; ++i)
-                ReadLootItem(packet, i, "LootItem");
+                loot.Items.Add(ReadLootItem(packet, i, "LootItem"));
 
             for (var i = 0; i < currencyCount; ++i)
-                ReadCurrenciesData(packet, i, "Currencies");
+                loot.Items.Add(ReadCurrenciesData(packet, i, "Currencies"));
         }
 
         [Parser(Opcode.SMSG_LOOT_ROLL)]

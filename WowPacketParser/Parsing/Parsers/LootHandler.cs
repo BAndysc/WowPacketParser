@@ -1,5 +1,6 @@
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
+using WowPacketParser.Proto;
 
 namespace WowPacketParser.Parsing.Parsers
 {
@@ -99,7 +100,7 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOOT_RESPONSE)]
         public static void HandleLootResponse(Packet packet)
         {
-            packet.ReadGuid("GUID");
+            var owner = packet.ReadGuid("GUID");
             var lootType = packet.ReadByteE<LootType>("AcquireReason");
             if (lootType == LootType.None)
             {
@@ -107,7 +108,8 @@ namespace WowPacketParser.Parsing.Parsers
                 return;
             }
 
-            packet.ReadUInt32("Coins");
+            var loot = packet.Holder.LootResponse = new PacketLootResponse { Owner = owner.ToUniversalGuid(), Reason = (uint)lootType };
+            loot.Coins = packet.ReadUInt32("Coins");
             var itemsCount = packet.ReadByte("Drop Count");
 
             byte currenciesCount = 0;
@@ -116,9 +118,11 @@ namespace WowPacketParser.Parsing.Parsers
 
             for (var i = 0; i < itemsCount; ++i)
             {
-                packet.ReadByte("LootListID", i);
-                packet.ReadUInt32<ItemId>("ItemID", i);
-                packet.ReadUInt32("Quantity", i);
+                var item = new LootItem();
+                item.ListId = packet.ReadByte("LootListID", i);
+                item.Item = (int)packet.ReadUInt32<ItemId>("ItemID", i);
+                item.Quantity = packet.ReadUInt32("Quantity", i);
+                loot.Items.Add(item);
                 packet.ReadUInt32("DisplayID", i);
                 packet.ReadInt32("RandomPropertiesSeed", i);
                 packet.ReadInt32("RandomPropertiesID", i);
@@ -127,9 +131,11 @@ namespace WowPacketParser.Parsing.Parsers
 
             for (int i = 0; i < currenciesCount; ++i)
             {
-                packet.ReadByte("LootListID", i);
-                packet.ReadInt32("CurrencyID", i);
-                packet.ReadInt32("Quantity", i);
+                var currency = new LootItem { IsCurrency = true };
+                currency.ListId = packet.ReadByte("LootListID", i);
+                currency.Item = packet.ReadInt32("CurrencyID", i);
+                currency.Quantity = (uint)packet.ReadInt32("Quantity", i);
+                loot.Items.Add(currency);
             }
         }
 
