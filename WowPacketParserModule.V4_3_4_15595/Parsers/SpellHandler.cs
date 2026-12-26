@@ -63,7 +63,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
 
             if (isSpellGo)
                 if (flags.HasAnyFlag(CastFlag.AdjustMissile))
-                    ReadMissileTrajectoryResult(packet, idx, "MissileTrajectory");
+                    ReadMissileTrajectoryResult(packet, packetSpellData, idx, "MissileTrajectory");
 
             if (flags.HasAnyFlag(CastFlag.Projectile))
                 ReadSpellAmmo(packet, packetSpellData, idx, "Ammo");
@@ -227,10 +227,12 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 packet.ReadByte("Cooldowns", idx, i);
         }
 
-        public static void ReadMissileTrajectoryResult(Packet packet, params object[] idx)
+        public static void ReadMissileTrajectoryResult(Packet packet, PacketSpellData packetSpellData, params object[] idx)
         {
-            packet.ReadSingle("Pitch", idx);
-            packet.ReadUInt32("TravelTime", idx);
+            var pitch = packet.ReadSingle("Pitch", idx);
+            var travelTime = packet.ReadUInt32("TravelTime", idx);
+            if (travelTime != 0)
+                (packetSpellData.MissileTravelTime, packetSpellData.MissilePitch) = (travelTime, pitch);
         }
 
         public static void ReadSpellAmmo(Packet packet, PacketSpellData packetSpellData, params object[] idx)

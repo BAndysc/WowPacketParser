@@ -26,7 +26,7 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
             dbdata.Flags2 = packet.ReadUInt32("CastFlagsEx", idx);
             dbdata.CastTime = packet.ReadUInt32("CastTime", idx);
 
-            V6_0_2_19033.Parsers.SpellHandler.ReadMissileTrajectoryResult(packet, idx, "MissileTrajectory");
+            V6_0_2_19033.Parsers.SpellHandler.ReadMissileTrajectoryResult(packet, dbdata, idx, "MissileTrajectory");
 
             packet.ReadByte("DestLocSpellCastIndex", idx);
 

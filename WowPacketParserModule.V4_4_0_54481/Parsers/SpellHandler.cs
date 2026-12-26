@@ -241,10 +241,12 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packet.ReadUInt32("Value", idx);
         }
 
-        public static void ReadMissileTrajectoryResult(Packet packet, params object[] idx)
+        public static void ReadMissileTrajectoryResult(Packet packet, PacketSpellData packetSpellData, params object[] idx)
         {
-            packet.ReadUInt32("TravelTime", idx);
-            packet.ReadSingle("Pitch", idx);
+            var travelTime = packet.ReadUInt32("TravelTime", idx);
+            var pitch = packet.ReadSingle("Pitch", idx);
+            if (travelTime != 0)
+                (packetSpellData.MissileTravelTime, packetSpellData.MissilePitch) = (travelTime, pitch);
         }
 
         public static PacketSpellData ReadSpellCastData(Packet packet, params object[] idx)
@@ -263,7 +265,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             packetSpellData.Flags2 = packet.ReadUInt32("CastFlagsEx", idx);
             packetSpellData.CastTime = packet.ReadUInt32("CastTime", idx);
 
-            ReadMissileTrajectoryResult(packet, idx, "MissileTrajectory");
+            ReadMissileTrajectoryResult(packet, packetSpellData, idx, "MissileTrajectory");
 
             packet.ReadByte("DestLocSpellCastIndex", idx);
 

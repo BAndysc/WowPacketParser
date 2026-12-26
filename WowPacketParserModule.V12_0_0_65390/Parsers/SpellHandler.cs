@@ -113,7 +113,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
             packetSpellData.CastTime = packet.ReadUInt32("CastTime", idx);
 
             V8_0_1_27101.Parsers.SpellHandler.ReadSpellTargetData(packet, packetSpellData, spellId, idx, "Target");
-            V6_0_2_19033.Parsers.SpellHandler.ReadMissileTrajectoryResult(packet, idx, "MissileTrajectory");
+            V6_0_2_19033.Parsers.SpellHandler.ReadMissileTrajectoryResult(packet, packetSpellData, idx, "MissileTrajectory");
 
             packetSpellData.AmmoDisplayId = packet.ReadInt32("Ammo.DisplayID", idx);
 

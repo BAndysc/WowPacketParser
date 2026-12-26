@@ -332,10 +332,12 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
                 ReadSpellCastLogData(packet, "LogData");
         }
 
-        public static void ReadMissileTrajectoryResult(Packet packet, params object[] idx)
+        public static void ReadMissileTrajectoryResult(Packet packet, PacketSpellData packetSpellData, params object[] idx)
         {
-            packet.ReadUInt32("TravelTime", idx);
-            packet.ReadSingle("Pitch", idx);
+            var travelTime = packet.ReadUInt32("TravelTime", idx);
+            var pitch = packet.ReadSingle("Pitch", idx);
+            if (travelTime != 0)
+                (packetSpellData.MissileTravelTime, packetSpellData.MissilePitch) = (travelTime, pitch);
         }
 
         public static void ReadSpellAmmo(Packet packet, params object[] idx)
@@ -401,7 +403,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
 
             var remainingPowerCount = packet.ReadUInt32("RemainingPowerCount", idx);
 
-            ReadMissileTrajectoryResult(packet, idx, "MissileTrajectory");
+            ReadMissileTrajectoryResult(packet, packetSpellData, idx, "MissileTrajectory");
 
             ReadSpellAmmo(packet, idx, "Ammo");
 

@@ -811,8 +811,8 @@ namespace WowPacketParser.Parsing.Parsers
                 {
                     if (flags.HasAnyFlag(CastFlag.AdjustMissile))
                     {
-                        packet.ReadSingle("Elevation");
-                        packet.ReadInt32("Delay time");
+                        packetSpellData.MissilePitch = packet.ReadSingle("Elevation");
+                        packetSpellData.MissileTravelTime = (uint)packet.ReadInt32("Delay time");
                     }
                 }
             }
