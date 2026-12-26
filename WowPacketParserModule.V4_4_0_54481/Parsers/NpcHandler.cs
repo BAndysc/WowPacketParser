@@ -35,7 +35,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 MenuID = menuId
             };
 
-            gossipOption.GossipOptionID = packet.ReadInt32("GossipOptionID", idx);
+            gossipOption.GossipOptionID = gossipMessageOption.GossipOptionId = packet.ReadInt32("GossipOptionID", idx);
             gossipOption.OptionNpc = (GossipOptionNpc?)packet.ReadByte("OptionNPC", idx);
             gossipMessageOption.OptionNpc = (int)gossipOption.OptionNpc;
             gossipOption.BoxCoded = gossipMessageOption.BoxCoded = packet.ReadByte("OptionFlags", idx) != 0;
