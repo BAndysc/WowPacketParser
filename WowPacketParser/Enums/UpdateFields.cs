@@ -14,6 +14,7 @@ namespace WowPacketParser.Enums
         [UpdateField(UpdateFieldType.Float)]
         OBJECT_FIELD_SCALE_X,
         OBJECT_FIELD_PADDING,
+        [UpdateField(UpdateFieldType.Uint)]
         OBJECT_DYNAMIC_FLAGS,
         OBJECT_END,
         OBJECT_FIELD_DATA
@@ -170,9 +171,12 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_BYTES_1,
         [UpdateField(UpdateFieldType.Bytes)]
         UNIT_FIELD_BYTES_2,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_CHANNEL_DATA,
         [UpdateField(UpdateFieldType.Guid)]
         UNIT_FIELD_CHANNEL_OBJECT,
+        [UpdateField(UpdateFieldType.Int)]
+        UNIT_FIELD_CHANNEL_SPELL,
         [UpdateField(UpdateFieldType.Guid)]
         UNIT_FIELD_CHARM,
         [UpdateField(UpdateFieldType.Guid)]
@@ -323,8 +327,11 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_STAT2,
         UNIT_FIELD_STAT3,
         UNIT_FIELD_STAT4,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_STATE_ANIM_ID,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_STATE_ANIM_KIT_ID,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_STATE_SPELL_VISUAL_ID,
         UNIT_FIELD_STATE_WORLD_EFFECT_ID,
         [UpdateField(UpdateFieldType.Guid)]

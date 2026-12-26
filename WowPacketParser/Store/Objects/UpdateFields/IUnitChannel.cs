@@ -2,5 +2,6 @@
 {
     public interface IUnitChannel
     {
+        int SpellID { get; }
     }
 }

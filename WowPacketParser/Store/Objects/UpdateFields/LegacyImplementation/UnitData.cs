@@ -167,6 +167,8 @@ namespace WowPacketParser.Store.Objects.UpdateFields.LegacyImplementation
         public float? NativeXDisplayScale => UpdateFields.GetValue<UnitField, float?>(UnitField.UNIT_FIELD_NATIVE_X_DISPLAY_SCALE);
         public int? BaseMana => UpdateFields.GetValue<UnitField, int?>(UnitField.UNIT_FIELD_BASE_MANA);
         public int? BaseHealth => UpdateFields.GetValue<UnitField, int?>(UnitField.UNIT_FIELD_BASE_HEALTH);
+        public IUnitChannel ChannelData => null;
+        public DynamicUpdateField<WowGuid> ChannelObjects => null;
 
         public class VisibleItem : IMutableVisibleItem
         {

@@ -241,7 +241,7 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             {
                 createObject.Values.Legacy = new();
                 obj.UpdateFields = CoreParsers.UpdateHandler.ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
-                obj.DynamicUpdateFields = CoreParsers.UpdateHandler.ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index);
+                obj.DynamicUpdateFields = CoreParsers.UpdateHandler.ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index, createObject.Values.Legacy);
             }
 
             // If this is the second time we see the same object (same guid,

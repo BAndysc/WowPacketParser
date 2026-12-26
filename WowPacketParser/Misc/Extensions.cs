@@ -334,6 +334,16 @@ namespace WowPacketParser.Misc
             if (data.CreatedBy != null)
                 unit.CreatedBy = data.CreatedBy;
 
+            if (data.ChannelData != null)
+                unit.ChannelSpell = data.ChannelData.SpellID;
+            unit.ChannelObjects.Clear();
+            for (var i = 0; data.ChannelObjects != null && i < data.ChannelObjects.Count; ++i)
+            {
+                // the ones which didn't change are left empty
+                UniversalGuid target = data.ChannelObjects[i];
+                unit.ChannelObjects.Add(target ?? new UniversalGuid());
+            }
+
             unit.NpcFlags.FillFrom(data.NpcFlags, ToProto);
             unit.Power.FillFrom(data.Power, ToProto);
             unit.MaxPower.FillFrom(data.MaxPower, ToProto);

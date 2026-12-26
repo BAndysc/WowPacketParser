@@ -91,7 +91,7 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             obj.CreateType = createType;
             obj.Movement = ReadMovementUpdateBlock(packet, createObject, guid, obj, index);
             obj.UpdateFields = CoreParsers.UpdateHandler.ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
-            obj.DynamicUpdateFields = CoreParsers.UpdateHandler.ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index);
+            obj.DynamicUpdateFields = CoreParsers.UpdateHandler.ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index, createObject.Values.Legacy);
 
             // If this is the second time we see the same object (same guid,
             // same position) update its phasemask

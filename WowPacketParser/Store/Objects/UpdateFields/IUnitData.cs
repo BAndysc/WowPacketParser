@@ -68,6 +68,8 @@ namespace WowPacketParser.Store.Objects.UpdateFields
         int?[] Resistances { get; }
         int? BaseMana { get; }
         int? BaseHealth { get; }
+        IUnitChannel ChannelData { get; }
+        DynamicUpdateField<WowGuid> ChannelObjects { get; }
     }
 
     public interface IMutableUnitData : IUnitData

@@ -91,7 +91,7 @@ namespace WowPacketParser.Parsing.Parsers
             obj.Movement = ReadMovementUpdateBlock(packet, guid, index);
             FillCreateObject(createObject, obj.Movement, objType, guid);
             obj.UpdateFields = ReadValuesUpdateBlockOnCreate(packet, createObject.Values.Legacy, objType, index);
-            obj.DynamicUpdateFields = ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index);
+            obj.DynamicUpdateFields = ReadDynamicValuesUpdateBlockOnCreate(packet, objType, index, createObject.Values.Legacy);
 
             // If this is the second time we see the same object (same guid,
             // same position) update its phasemask
@@ -194,9 +194,9 @@ namespace WowPacketParser.Parsing.Parsers
             return ReadValuesUpdateBlock(packet, updateValues, type, index, true, null);
         }
 
-        public static Dictionary<int, List<UpdateField>> ReadDynamicValuesUpdateBlockOnCreate(Packet packet, ObjectType type, object index)
+        public static Dictionary<int, List<UpdateField>> ReadDynamicValuesUpdateBlockOnCreate(Packet packet, ObjectType type, object index, UpdateValuesLegacy updateValues = null)
         {
-            return ReadDynamicValuesUpdateBlock(packet, type, index, true, null);
+            return ReadDynamicValuesUpdateBlock(packet, type, index, true, null, updateValues);
         }
 
         public static void ProcessExistingObject(ref WoWObject obj, WoWObject newObj, WowGuid guid)
@@ -244,13 +244,13 @@ namespace WowPacketParser.Parsing.Parsers
             if (Storage.Objects.TryGetValue(guid, out obj))
             {
                 var updates = ReadValuesUpdateBlock(packet, updateValues, obj.Type, index, false, obj.UpdateFields);
-                var dynamicUpdates = ReadDynamicValuesUpdateBlock(packet, obj.Type, index, false, obj.DynamicUpdateFields);
+                var dynamicUpdates = ReadDynamicValuesUpdateBlock(packet, obj.Type, index, false, obj.DynamicUpdateFields, updateValues);
                 ApplyUpdateFieldsChange(obj, updates, dynamicUpdates);
             }
             else
             {
                 ReadValuesUpdateBlock(packet, updateValues, guid.GetObjectType(), index, false, null);
-                ReadDynamicValuesUpdateBlock(packet, guid.GetObjectType(), index, false, null);
+                ReadDynamicValuesUpdateBlock(packet, guid.GetObjectType(), index, false, null, updateValues);
             }
         }
 
@@ -619,7 +619,7 @@ namespace WowPacketParser.Parsing.Parsers
             return dict;
         }
 
-        private static Dictionary<int, List<UpdateField>> ReadDynamicValuesUpdateBlock(Packet packet, ObjectType type, object index, bool isCreating, Dictionary<int, List<UpdateField>> oldValues)
+        private static Dictionary<int, List<UpdateField>> ReadDynamicValuesUpdateBlock(Packet packet, ObjectType type, object index, bool isCreating, Dictionary<int, List<UpdateField>> oldValues, UpdateValuesLegacy updateValues = null)
         {
             var dict = new Dictionary<int, List<UpdateField>>();
 
@@ -758,6 +758,15 @@ namespace WowPacketParser.Parsing.Parsers
                     string value = blockVal.UInt32Value + "/" + blockVal.FloatValue;
                     packet.AddValue(key, value, index, j);
                     values.Add(blockVal);
+
+                    // the targets of a channeled spell: guids of four values each
+                    if (updateValues != null && j % 4 == 3 && key == nameof(UnitDynamicField.UNIT_DYNAMIC_FIELD_CHANNEL_OBJECTS) &&
+                        fieldMask[j - 1] && fieldMask[j - 2] && fieldMask[j - 3])
+                    {
+                        var target = new WowGuid128(Utilities.MAKE_PAIR64(values[^4].UInt32Value, values[^3].UInt32Value),
+                            Utilities.MAKE_PAIR64(values[^2].UInt32Value, values[^1].UInt32Value));
+                        updateValues.Guids[key + (j > 3 ? " + " + j / 4 : "")] = target;
+                    }
                 }
 
                 dict.Add(i, values);
