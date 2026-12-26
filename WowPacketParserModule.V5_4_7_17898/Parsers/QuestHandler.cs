@@ -4,6 +4,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using CoreParsers = WowPacketParser.Parsing.Parsers;
 
 namespace WowPacketParserModule.V5_4_7_17898.Parsers
 {
@@ -147,10 +148,10 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
 
             packet.StartBitStream(guid, 1, 5, 2, 0, 4, 3, 7, 6);
             packet.ParseBitStream(guid, 7, 0, 4);
-            packet.ReadInt32E<QuestGiverStatus4x>("Status");
+            var status = CoreParsers.QuestGiverStatusReader.ReadStatus(packet);
             packet.ParseBitStream(guid, 2, 1, 6, 3, 5);
 
-            packet.WriteGuid("Guid", guid);
+            CoreParsers.QuestGiverStatusReader.Add(packet, packet.WriteGuid("Guid", guid), status);
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_STATUS_MULTIPLE)]
@@ -170,7 +171,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             for (var i = 0; i < count; ++i)
             {
                 packet.ReadXORByte(guid[i], 5);
-                packet.ReadInt32E<QuestGiverStatus4x>("Status");
+                var status = CoreParsers.QuestGiverStatusReader.ReadStatus(packet, i);
                 packet.ReadXORByte(guid[i], 4);
                 packet.ReadXORByte(guid[i], 2);
                 packet.ReadXORByte(guid[i], 3);
@@ -179,7 +180,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
                 packet.ReadXORByte(guid[i], 7);
                 packet.ReadXORByte(guid[i], 0);
 
-                packet.WriteGuid("Guid", guid[i], i);
+                CoreParsers.QuestGiverStatusReader.Add(packet, packet.WriteGuid("Guid", guid[i], i), status);
             }
         }
 

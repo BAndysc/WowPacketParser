@@ -5,7 +5,6 @@ using WowPacketParser.Proto;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
 using CoreParsers = WowPacketParser.Parsing.Parsers;
-using MOPClassicEnums = WowPacketParserModule.V5_5_0_61735.Enums;
 
 namespace WowPacketParserModule.V5_5_0_61735.Parsers
 {
@@ -1018,8 +1017,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_QUEST_GIVER_STATUS)]
         public static void HandleQuestgiverStatus(Packet packet)
         {
-            packet.ReadPackedGuid128("QuestGiverGUID");
-            packet.ReadUInt64E<MOPClassicEnums.QuestGiverStatus>("Status");
+            var guid = packet.ReadPackedGuid128("QuestGiverGUID");
+            CoreParsers.QuestGiverStatusReader.Add(packet, guid, CoreParsers.QuestGiverStatusReader.ReadStatus(packet));
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_STATUS_MULTIPLE)]
@@ -1028,8 +1027,8 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             var count = packet.ReadInt32("QuestGiverStatusCount");
             for (var i = 0; i < count; ++i)
             {
-                packet.ReadPackedGuid128("Guid", i);
-                packet.ReadUInt64E<MOPClassicEnums.QuestGiverStatus>("Status", i);
+                var guid = packet.ReadPackedGuid128("Guid", i);
+                CoreParsers.QuestGiverStatusReader.Add(packet, guid, CoreParsers.QuestGiverStatusReader.ReadStatus(packet, i));
             }
         }
 

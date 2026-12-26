@@ -1476,18 +1476,11 @@ namespace WowPacketParser.Parsing.Parsers
             if (packet.Opcode == Opcodes.GetOpcode(Opcode.SMSG_QUEST_GIVER_STATUS_MULTIPLE, Direction.ServerToClient))
                 count = packet.ReadUInt32("Count");
 
-            if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_0_6a_13623))
-                for (var i = 0; i < count; i++)
-                {
-                    packet.ReadGuid("GUID", i);
-                    packet.ReadInt32E<QuestGiverStatus4x>("Status", i);
-                }
-            else
-                for (var i = 0; i < count; i++)
-                {
-                    packet.ReadGuid("GUID", i);
-                    packet.ReadByteE<QuestGiverStatus>("Status", i);
-                }
+            for (var i = 0; i < count; i++)
+            {
+                var guid = packet.ReadGuid("GUID", i);
+                QuestGiverStatusReader.Add(packet, guid, QuestGiverStatusReader.ReadStatus(packet, i));
+            }
         }
 
         [Parser(Opcode.SMSG_QUEST_UPDATE_ADD_PVP_CREDIT)]

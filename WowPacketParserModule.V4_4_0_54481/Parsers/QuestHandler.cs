@@ -326,8 +326,8 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_QUEST_GIVER_STATUS)]
         public static void HandleQuestgiverStatus(Packet packet)
         {
-            packet.ReadPackedGuid128("QuestGiverGUID");
-            packet.ReadUInt64E<QuestGiverStatus4x>("Status");
+            var guid = packet.ReadPackedGuid128("QuestGiverGUID");
+            CoreParsers.QuestGiverStatusReader.Add(packet, guid, CoreParsers.QuestGiverStatusReader.ReadStatus(packet));
         }
 
         [HasSniffData]
@@ -631,8 +631,8 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             var int16 = packet.ReadInt32("QuestGiverStatusCount");
             for (var i = 0; i < int16; ++i)
             {
-                packet.ReadPackedGuid128("Guid", i);
-                packet.ReadUInt64E<QuestGiverStatus4x>("Status", i);
+                var guid = packet.ReadPackedGuid128("Guid", i);
+                CoreParsers.QuestGiverStatusReader.Add(packet, guid, CoreParsers.QuestGiverStatusReader.ReadStatus(packet, i));
             }
         }
 
