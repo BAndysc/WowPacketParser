@@ -138,6 +138,7 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             packet.ReadWoWString("PortraitTurnInName", portraitTurnInNameLen);
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
+            packet.SetQuestDetails(questDetails);
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_OFFER_REWARD_MESSAGE)]
@@ -197,6 +198,7 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
             packet.ReadWoWString("PortraitTurnInName", portraitTurnInNameLen);
 
             Storage.QuestOfferRewards.Add(questOfferReward, packet.TimeSpan);
+            packet.SetOfferReward(questOfferReward);
         }
     }
 }

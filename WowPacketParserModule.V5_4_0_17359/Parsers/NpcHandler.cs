@@ -371,6 +371,7 @@ namespace WowPacketParserModule.V5_4_0_17359.Parsers
             {
                 v.Entry = entry;
                 Storage.NpcVendors.Add(v, packet.TimeSpan);
+                packet.AddVendorItem(v);
             });
 
             CoreParsers.NpcHandler.LastGossipOption.Reset();

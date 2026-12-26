@@ -72,6 +72,7 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
                     vendor.MaxCount = (uint)buyCount;
 
                 Storage.NpcVendors.Add(vendor, packet.TimeSpan);
+                packet.AddVendorItem(vendor);
             }
 
             CoreParsers.NpcHandler.LastGossipOption.Reset();

@@ -747,6 +747,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadWoWString("PortraitTurnInName", portraitTurnInNameLen);
 
             Storage.QuestOfferRewards.Add(questOfferReward, packet.TimeSpan);
+            packet.SetOfferReward(questOfferReward);
 
             if (ClientLocale.PacketLocale != LocaleConstant.enUS && questOfferReward.RewardText != string.Empty)
             {
@@ -868,6 +869,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 ReadConditionalQuestText(packet, id, i, ConditionalTextType.Description, i, "ConditionalDescriptionText");
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
+            packet.SetQuestDetails(questDetails);
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_FAILED)]

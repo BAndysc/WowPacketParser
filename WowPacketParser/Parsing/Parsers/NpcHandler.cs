@@ -444,6 +444,7 @@ namespace WowPacketParser.Parsing.Parsers
                     vendor.MaxCount = buyCount;
 
                 Storage.NpcVendors.Add(vendor, packet.TimeSpan);
+                packet.AddVendorItem(vendor);
             }
 
             LastGossipOption.Reset();
@@ -494,6 +495,7 @@ namespace WowPacketParser.Parsing.Parsers
                 // where's the vendorItem.Type (1/2)?
 
                 Storage.NpcVendors.Add(npcVendor, packet.TimeSpan);
+                packet.AddVendorItem(npcVendor);
             }
 
             LastGossipOption.Reset();
