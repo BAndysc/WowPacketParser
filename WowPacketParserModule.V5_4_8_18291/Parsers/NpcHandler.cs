@@ -414,14 +414,14 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
             packet.ReadXORByte(guid, 2);
             trainer.Type = packet.ReadInt32E<TrainerType>("TrainerType");
 
-            packet.WriteGuid("TrainerGUID", guid);
+            var trainerGuid = packet.WriteGuid("TrainerGUID", guid);
             Storage.Trainers.Add(trainer, packet.TimeSpan);
             tempList.ForEach(trainerSpell =>
             {
                 trainerSpell.TrainerId = trainer.Id;
                 Storage.TrainerSpells.Add(trainerSpell, packet.TimeSpan);
             });
-            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, packet.TimeSpan);
+            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, trainerGuid, packet.TimeSpan);
         }
 
         [Parser(Opcode.CMSG_LIST_INVENTORY)]

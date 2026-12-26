@@ -216,7 +216,7 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
             trainer.Type = packet.ReadInt32E<TrainerType>("Type");
             trainer.Id = packet.ReadUInt32("TrainerID");
 
-            packet.WriteGuid("TrainerGUID", guidBytes);
+            var trainerGuid = packet.WriteGuid("TrainerGUID", guidBytes);
             Storage.Trainers.Add(trainer, packet.TimeSpan);
             tempList.ForEach(trainerSpell =>
             {
@@ -224,7 +224,7 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
                 Storage.TrainerSpells.Add(trainerSpell, packet.TimeSpan);
             });
 
-            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, packet.TimeSpan, true);
+            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, trainerGuid, packet.TimeSpan, true);
         }
 
         [Parser(Opcode.SMSG_VENDOR_INVENTORY)]

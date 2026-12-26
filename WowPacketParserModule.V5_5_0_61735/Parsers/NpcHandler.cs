@@ -295,7 +295,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             trainer.Greeting = packet.ReadWoWString("Greeting", greetingLength);
 
             Storage.Trainers.Add(trainer, packet.TimeSpan);
-            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, packet.TimeSpan);
+            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, guid, packet.TimeSpan);
         }
 
         [Parser(Opcode.SMSG_TRAINER_BUY_FAILED)]

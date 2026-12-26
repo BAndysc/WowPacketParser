@@ -75,8 +75,10 @@ namespace WowPacketParser.Parsing.Parsers
             TempGossipOptionPOI.Reset();
         }
 
-        public static void AddToCreatureTrainers(uint? trainerId, TimeSpan timeSpan, bool checkDelay = false)
+        public static void AddToCreatureTrainers(uint? trainerId, WowGuid trainer, TimeSpan timeSpan, bool checkDelay = false)
         {
+            // the list can come without a word of the player before it (a part of the sniff is missing)
+            LastGossipOption.Guid ??= trainer;
             if (LastGossipOption.HasSelection)
             {
                 if (!checkDelay || (timeSpan - LastGossipOption.TimeSpan).Duration() <= TimeSpan.FromMilliseconds(2500))
@@ -398,7 +400,7 @@ namespace WowPacketParser.Parsing.Parsers
             {
                 Storage.Trainers.Add(trainer, packet.TimeSpan);
 
-                AddToCreatureTrainers(trainer.Id, packet.TimeSpan, true);
+                AddToCreatureTrainers(trainer.Id, guid, packet.TimeSpan, true);
             }
 
             LastGossipOption.Reset();

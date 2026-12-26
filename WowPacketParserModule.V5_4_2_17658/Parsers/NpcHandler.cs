@@ -414,7 +414,7 @@ namespace WowPacketParserModule.V5_4_2_17658.Parsers
 
             packet.ReadXORByte(guidBytes, 3);
 
-            packet.WriteGuid("TrainerGUID", guidBytes);
+            var trainerGuid = packet.WriteGuid("TrainerGUID", guidBytes);
             Storage.Trainers.Add(trainer, packet.TimeSpan);
             tempList.ForEach(trainerSpell =>
             {
@@ -422,7 +422,7 @@ namespace WowPacketParserModule.V5_4_2_17658.Parsers
                 Storage.TrainerSpells.Add(trainerSpell, packet.TimeSpan);
             });
 
-            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, packet.TimeSpan, true);
+            CoreParsers.NpcHandler.AddToCreatureTrainers(trainer.Id, trainerGuid, packet.TimeSpan, true);
         }
 
         [Parser(Opcode.CMSG_BANKER_ACTIVATE)]
