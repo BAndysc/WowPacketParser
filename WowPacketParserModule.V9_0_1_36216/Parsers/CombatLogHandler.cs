@@ -2,6 +2,7 @@
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Proto;
+using CoreParsers = WowPacketParser.Parsing.Parsers;
 
 namespace WowPacketParserModule.V9_0_1_36216.Parsers
 {
@@ -59,17 +60,18 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
 
         public static void ReadPeriodicAuraLogEffectData(Packet packet, params object[] idx)
         {
-            packet.ReadInt32("Effect", idx);
-            packet.ReadInt32("Amount", idx);
+            var effect = packet.ReadInt32("Effect", idx);
+            var amount = packet.ReadInt32("Amount", idx);
             packet.ReadInt32("OriginalDamage", idx);
-            packet.ReadInt32("OverHealOrKill", idx);
+            var over = packet.ReadInt32("OverHealOrKill", idx);
             packet.ReadInt32("SchoolMaskOrPower", idx);
-            packet.ReadInt32("AbsorbedOrAmplitude", idx);
+            var absorbed = packet.ReadInt32("AbsorbedOrAmplitude", idx);
             packet.ReadInt32("Resisted", idx);
 
             packet.ResetBitReader();
 
-            packet.ReadBit("Crit", idx);
+            var critical = packet.ReadBit("Crit", idx);
+            CoreParsers.CombatLogHandler.AddPeriodicEffect(packet, effect, amount, over, absorbed, critical);
             var hasDebugData = packet.ReadBit("HasPeriodicAuraLogEffectDebugInfo", idx);
             var hasContentTuning = packet.ReadBit("HasContentTuning", idx);
 
@@ -184,19 +186,20 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
         [Parser(Opcode.SMSG_SPELL_NON_MELEE_DAMAGE_LOG)]
         public static void HandleSpellNonMeleeDmgLog(Packet packet)
         {
-            packet.ReadPackedGuid128("Me");
-            packet.ReadPackedGuid128("CasterGUID");
+            var log = packet.Holder.SpellCombatLog = new();
+            log.Target = packet.ReadPackedGuid128("Me");
+            log.Caster = packet.ReadPackedGuid128("CasterGUID");
             packet.ReadPackedGuid128("CastID");
 
-            packet.ReadInt32<SpellId>("SpellID");
+            log.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
             SpellHandler.ReadSpellCastVisual(packet, "Visual");
-            packet.ReadInt32("Damage");
+            var amount = packet.ReadInt32("Damage");
             packet.ReadInt32("OriginalDamage");
-            packet.ReadInt32("OverKill");
+            var over = packet.ReadInt32("OverKill");
 
             packet.ReadByte("SchoolMask");
 
-            packet.ReadInt32("Absorbed");
+            var absorbed = packet.ReadInt32("Absorbed");
             packet.ReadInt32("Resisted");
             packet.ReadInt32("ShieldBlock");
 
@@ -204,7 +207,8 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
 
             packet.ReadBit("Periodic");
 
-            packet.ReadBitsE<AttackerStateFlags>("Flags", 7);
+            var flags = packet.ReadBitsE<AttackerStateFlags>("Flags", 7);
+            CoreParsers.CombatLogHandler.AddSpellDamage(packet, amount, over, absorbed, flags);
 
             var hasDebugData = packet.ReadBit("HasDebugData");
             var hasLogData = packet.ReadBit("HasLogData");
@@ -223,10 +227,12 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
         [Parser(Opcode.SMSG_SPELL_PERIODIC_AURA_LOG)]
         public static void HandleSpellPeriodicAuraLog720(Packet packet)
         {
-            packet.ReadPackedGuid128("TargetGUID");
-            packet.ReadPackedGuid128("CasterGUID");
+            var log = packet.Holder.SpellCombatLog = new();
+            log.Periodic = true;
+            log.Target = packet.ReadPackedGuid128("TargetGUID");
+            log.Caster = packet.ReadPackedGuid128("CasterGUID");
 
-            packet.ReadInt32<SpellId>("SpellID");
+            log.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
 
             var periodicAuraLogEffectCount = packet.ReadUInt32("PeriodicAuraLogEffectCount");
 
@@ -243,18 +249,20 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
         [Parser(Opcode.SMSG_SPELL_HEAL_LOG)]
         public static void HandleSpellHealLog(Packet packet)
         {
-            packet.ReadPackedGuid128("TargetGUID");
-            packet.ReadPackedGuid128("CasterGUID");
+            var log = packet.Holder.SpellCombatLog = new();
+            log.Target = packet.ReadPackedGuid128("TargetGUID");
+            log.Caster = packet.ReadPackedGuid128("CasterGUID");
 
-            packet.ReadInt32<SpellId>("SpellID");
-            packet.ReadInt32("Health");
+            log.Spell = (uint)packet.ReadInt32<SpellId>("SpellID");
+            var amount = packet.ReadInt32("Health");
             packet.ReadInt32("OriginalHeal");
-            packet.ReadInt32("OverHeal");
-            packet.ReadInt32("Absorbed");
+            var over = packet.ReadInt32("OverHeal");
+            var absorbed = packet.ReadInt32("Absorbed");
 
             packet.ResetBitReader();
 
-            packet.ReadBit("Crit");
+            var critical = packet.ReadBit("Crit");
+            CoreParsers.CombatLogHandler.AddSpellHeal(packet, amount, over, absorbed, critical);
             var hasCritRollMade = packet.ReadBit("HasCritRollMade");
             var hasCritRollNeeded = packet.ReadBit("HasCritRollNeeded");
             var hasLogData = packet.ReadBit("HasLogData");

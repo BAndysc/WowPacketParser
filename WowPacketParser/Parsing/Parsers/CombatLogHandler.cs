@@ -1,7 +1,9 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using WowPacketParser.Enums;
 using WowPacketParser.Enums.Version;
 using WowPacketParser.Misc;
+using WowPacketParser.Proto;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
 
@@ -9,6 +11,46 @@ namespace WowPacketParser.Parsing.Parsers
 {
     public static class CombatLogHandler
     {
+        public static void AddSpellDamage(Packet packet, int amount, int over, int absorbed, AttackerStateFlags flags)
+        {
+            packet.Holder.SpellCombatLog.Entries.Add(new SpellCombatLogEntry
+            {
+                Amount = amount,
+                Over = Math.Max(over, 0), // -1 when the target survives
+                Absorbed = absorbed,
+                Critical = ((int)flags & (int)SpellHitType.SPELL_HIT_TYPE_CRIT) != 0
+            });
+        }
+
+        public static void AddSpellHeal(Packet packet, int amount, int over, int absorbed, bool critical)
+        {
+            packet.Holder.SpellCombatLog.Entries.Add(new SpellCombatLogEntry
+            {
+                Amount = amount,
+                Over = Math.Max(over, 0),
+                Absorbed = absorbed,
+                Critical = critical,
+                Heal = true
+            });
+        }
+
+        // effects which don't change the health (e.g. periodic mana) are left out
+        public static void AddPeriodicEffect(Packet packet, int effect, int amount, int over, int absorbed, bool critical)
+        {
+            switch ((AuraType)effect)
+            {
+                case AuraType.PeriodicDamage:
+                case AuraType.PeriodicDamagePercent:
+                case AuraType.PeriodicLeech:
+                    AddSpellDamage(packet, amount, over, absorbed, critical ? (AttackerStateFlags)SpellHitType.SPELL_HIT_TYPE_CRIT : 0);
+                    break;
+                case AuraType.PeriodicHeal:
+                case AuraType.ObsModHealth:
+                    AddSpellHeal(packet, amount, over, absorbed, critical);
+                    break;
+            }
+        }
+
         [Parser(Opcode.SMSG_COMBAT_LOG_MULTIPLE)]
         public static void HandleCombatLogMultiple(Packet packet)
         {
@@ -234,48 +276,55 @@ namespace WowPacketParser.Parsing.Parsers
 
         private static void ReadPeriodicAuraLog(Packet packet, object index = null)
         {
-            packet.ReadPackedGuid("Target GUID", index);
-            packet.ReadPackedGuid("Caster GUID", index);
-            packet.ReadInt32<SpellId>("Spell ID", index);
+            // a packet with many logs (SMSG_COMBAT_LOG_MULTIPLE) can hold only one
+            var log = index == null ? packet.Holder.SpellCombatLog = new() : new PacketSpellCombatLog();
+            log.Periodic = true;
+            log.Target = packet.ReadPackedGuid("Target GUID", index);
+            log.Caster = packet.ReadPackedGuid("Caster GUID", index);
+            log.Spell = (uint)packet.ReadInt32<SpellId>("Spell ID", index);
             var count = packet.ReadInt32("Count", index);
 
             for (var i = 0; i < count; i++)
             {
+                var entry = new SpellCombatLogEntry();
                 var aura = packet.ReadUInt32E<AuraType>("Aura Type", index);
                 switch (aura)
                 {
                     case AuraType.PeriodicDamage:
                     case AuraType.PeriodicDamagePercent:
                     {
-                        packet.ReadUInt32("Damage", index);
+                        entry.Amount = (int)packet.ReadUInt32("Damage", index);
 
                         if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_0_2_9056))
-                            packet.ReadUInt32("Over damage", index);
+                            entry.Over = (int)packet.ReadUInt32("Over damage", index);
 
                         packet.ReadUInt32("Spell Proto", index);
-                        packet.ReadUInt32("Absorb", index);
+                        entry.Absorbed = (int)packet.ReadUInt32("Absorb", index);
                         packet.ReadInt32("Resist", index);
 
                         if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_1_2_9901))
-                            packet.ReadByte("Critical", index);
+                            entry.Critical = packet.ReadByte("Critical", index) != 0;
 
+                        log.Entries.Add(entry);
                         break;
                     }
                     case AuraType.PeriodicHeal:
                     case AuraType.ObsModHealth:
                     {
-                        packet.ReadUInt32("Damage", index);
+                        entry.Heal = true;
+                        entry.Amount = (int)packet.ReadUInt32("Damage", index);
 
                         if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_0_2_9056))
-                            packet.ReadUInt32("Over damage", index);
+                            entry.Over = (int)packet.ReadUInt32("Over damage", index);
 
                         if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_3_0_10958))
                             // no idea when this was added exactly
-                            packet.ReadUInt32("Absorb", index);
+                            entry.Absorbed = (int)packet.ReadUInt32("Absorb", index);
 
                         if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_1_2_9901))
-                            packet.ReadByte("Critical", index);
+                            entry.Critical = packet.ReadByte("Critical", index) != 0;
 
+                        log.Entries.Add(entry);
                         break;
                     }
                     case AuraType.ObsModPower:
@@ -298,21 +347,25 @@ namespace WowPacketParser.Parsing.Parsers
 
         private static void ReadSpellNonMeleeDamageLog(Packet packet, object index = null)
         {
-            packet.ReadPackedGuid("Target GUID", index);
-            packet.ReadPackedGuid("Caster GUID", index);
-            packet.ReadUInt32<SpellId>("Spell ID", index);
-            packet.ReadUInt32("Damage", index);
+            // a packet with many logs (SMSG_COMBAT_LOG_MULTIPLE) can hold only one
+            var log = index == null ? packet.Holder.SpellCombatLog = new() : new PacketSpellCombatLog();
+            log.Target = packet.ReadPackedGuid("Target GUID", index);
+            log.Caster = packet.ReadPackedGuid("Caster GUID", index);
+            log.Spell = (uint)packet.ReadUInt32<SpellId>("Spell ID", index);
+            var entry = new SpellCombatLogEntry { Amount = (int)packet.ReadUInt32("Damage", index) };
+            log.Entries.Add(entry);
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_0_3_9183))
-                packet.ReadInt32("Overkill", index);
+                entry.Over = Math.Max(packet.ReadInt32("Overkill", index), 0);
 
             packet.ReadByte("SchoolMask", index);
-            packet.ReadUInt32("Absorb", index);
+            entry.Absorbed = (int)packet.ReadUInt32("Absorb", index);
             packet.ReadInt32("Resist", index);
             packet.ReadBool("Show spellname in log", index);
             packet.ReadByte("Unk byte", index);
             packet.ReadUInt32("Blocked", index);
             var type = packet.ReadInt32E<SpellHitType>("HitType", index);
+            entry.Critical = type.HasAnyFlag(SpellHitType.SPELL_HIT_TYPE_CRIT);
 
             if (packet.ReadBool("Debug output", index))
             {
@@ -345,18 +398,21 @@ namespace WowPacketParser.Parsing.Parsers
 
         private static void ReadSpellHealLog(Packet packet, object index = null)
         {
-            packet.ReadPackedGuid("Target GUID", index);
-            packet.ReadPackedGuid("Caster GUID", index);
-            packet.ReadUInt32<SpellId>("Spell ID", index);
-            packet.ReadUInt32("Damage", index);
+            // a packet with many logs (SMSG_COMBAT_LOG_MULTIPLE) can hold only one
+            var log = index == null ? packet.Holder.SpellCombatLog = new() : new PacketSpellCombatLog();
+            log.Target = packet.ReadPackedGuid("Target GUID", index);
+            log.Caster = packet.ReadPackedGuid("Caster GUID", index);
+            log.Spell = (uint)packet.ReadUInt32<SpellId>("Spell ID", index);
+            var entry = new SpellCombatLogEntry { Heal = true, Amount = (int)packet.ReadUInt32("Damage", index) };
+            log.Entries.Add(entry);
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_0_3_9183))
-                packet.ReadUInt32("Overheal", index);
+                entry.Over = (int)packet.ReadUInt32("Overheal", index);
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_2_0_10192)) // no idea when this was added exactly
-                packet.ReadUInt32("Absorb", index);
+                entry.Absorbed = (int)packet.ReadUInt32("Absorb", index);
 
-            packet.ReadBool("Critical", index);
+            entry.Critical = packet.ReadBool("Critical", index);
 
             if (packet.ReadBool("Debug output", index))
             {
@@ -396,11 +452,14 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_SPELL_DAMAGE_SHIELD)]
         public static void ReadSpellDamageShield(Packet packet)
         {
-            packet.ReadGuid("Victim");
-            packet.ReadGuid("Caster");
-            packet.ReadUInt32<SpellId>("Spell Id");
-            packet.ReadInt32("Damage");
-            packet.ReadInt32("Overkill");
+            // the victim of the attack is who hurts the attacker
+            var log = packet.Holder.SpellCombatLog = new();
+            log.Caster = packet.ReadGuid("Victim");
+            log.Target = packet.ReadGuid("Caster");
+            log.Spell = packet.ReadUInt32<SpellId>("Spell Id");
+            var amount = packet.ReadInt32("Damage");
+            var over = packet.ReadInt32("Overkill");
+            AddSpellDamage(packet, amount, over, 0, 0);
             packet.ReadInt32("SpellSchoolMask");
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_0_6_13596))
