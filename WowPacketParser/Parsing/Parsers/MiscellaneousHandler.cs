@@ -443,6 +443,7 @@ namespace WowPacketParser.Parsing.Parsers
             float grade = packet.ReadSingle("Grade");
             byte unk = packet.ReadByte("Unk Byte"); // Type
 
+            packet.Holder.Weather = new PacketWeather { State = (int)state, Intensity = grade, Abrupt = unk != 0 };
             Storage.WeatherUpdates.Add(new WeatherUpdate
             {
                 MapId = MovementHandler.CurrentMapId,

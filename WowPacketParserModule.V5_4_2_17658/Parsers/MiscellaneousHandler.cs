@@ -46,6 +46,7 @@ namespace WowPacketParserModule.V5_4_2_17658.Parsers
             var grade = packet.ReadSingle("Grade");
             var state = packet.ReadInt32E<WeatherState>("State");
 
+            packet.Holder.Weather = new PacketWeather { State = (int)state, Intensity = grade, Abrupt = unk };
             Storage.WeatherUpdates.Add(new WeatherUpdate
             {
                 MapId = CoreParsers.MovementHandler.CurrentMapId,

@@ -18,6 +18,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             WeatherState state = packet.ReadInt32E<WeatherState>("State");
             Bit unk = packet.ReadBit("Unk Bit"); // Type
 
+            packet.Holder.Weather = new PacketWeather { State = (int)state, Intensity = grade, Abrupt = unk };
             Storage.WeatherUpdates.Add(new WeatherUpdate
             {
                 MapId = CoreParsers.MovementHandler.CurrentMapId,

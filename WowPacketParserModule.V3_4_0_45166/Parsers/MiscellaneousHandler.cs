@@ -830,6 +830,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             float grade = packet.ReadSingle("Intensity");
             Bit unk = packet.ReadBit("Abrupt"); // Type
 
+            packet.Holder.Weather = new PacketWeather { State = (int)state, Intensity = grade, Abrupt = unk };
             Storage.WeatherUpdates.Add(new WeatherUpdate
             {
                 MapId = CoreParsers.MovementHandler.CurrentMapId,
