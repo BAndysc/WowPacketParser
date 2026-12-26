@@ -308,7 +308,9 @@ namespace WowPacketParserModule.V1_13_2_31446.Parsers
 
             if (hasAnimKitCreate)
             {
-                packet.ReadUInt16("AiID", index);
+                var aiId = packet.ReadUInt16("AiID", index);
+                if (aiId != 0)
+                    createObject.AnimKit = aiId;
                 packet.ReadUInt16("MovementID", index);
                 packet.ReadUInt16("MeleeID", index);
             }

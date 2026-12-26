@@ -754,6 +754,8 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
             if (hasAnimKitCreate)
             {
                 var aiId = packet.ReadUInt16("AiID", index);
+                if (aiId != 0)
+                    createObject.AnimKit = aiId;
                 var movementId = packet.ReadUInt16("MovementID", index);
                 var meleeId = packet.ReadUInt16("MeleeID", index);
                 if (obj is Unit unit)
