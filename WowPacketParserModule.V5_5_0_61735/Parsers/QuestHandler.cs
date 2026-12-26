@@ -331,6 +331,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadBit("ResetByScheduler", indexes);
 
             CoreParsers.QuestHandler.AddQuestEnder(questgiverGUID, (uint)id);
+            questOfferReward.QuestGiver = questgiverGUID;
 
             return questOfferReward;
         }
@@ -794,6 +795,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             };
 
             CoreParsers.QuestHandler.AddQuestStarter(questgiverGUID, (uint)id);
+            questDetails.QuestGiver = questgiverGUID;
 
             packet.ReadInt32("QuestPackageID");
             packet.ReadInt32("PortraitGiver");

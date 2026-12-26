@@ -21,5 +21,8 @@ namespace WowPacketParser.Store.Objects
 
         [DBFieldName("VerifiedBuild")]
         public int? VerifiedBuild = ClientVersion.BuildInt;
+
+        /// <summary>Who showed the window, not in the table</summary>
+        public WowGuid QuestGiver;
     }
 }

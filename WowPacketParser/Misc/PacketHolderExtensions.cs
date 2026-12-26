@@ -26,6 +26,7 @@ namespace WowPacketParser.Misc
             var offer = packet.Holder.QuestGiverOfferReward = new PacketQuestGiverOfferReward
             {
                 QuestId = reward.ID ?? 0,
+                QuestGiver = reward.QuestGiver?.ToUniversalGuid(),
                 RewardText = reward.RewardText ?? ""
             };
             for (int i = 0; reward.Emote != null && i < reward.Emote.Length; ++i)
@@ -35,7 +36,7 @@ namespace WowPacketParser.Misc
 
         public static void SetQuestDetails(this Packet packet, QuestDetails details)
         {
-            var questDetails = packet.Holder.QuestGiverQuestDetails = new PacketQuestGiverQuestDetails { QuestId = details.ID ?? 0 };
+            var questDetails = packet.Holder.QuestGiverQuestDetails = new PacketQuestGiverQuestDetails { QuestId = details.ID ?? 0, QuestGiver = details.QuestGiver?.ToUniversalGuid() };
             for (int i = 0; details.Emote != null && i < details.Emote.Length; ++i)
                 if (details.Emote[i] is { } emote && emote != 0)
                     questDetails.Emotes.Add(new QuestEmote { Emote = (int)emote, Delay = details.EmoteDelay?[i] ?? 0 });

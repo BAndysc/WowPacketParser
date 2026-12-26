@@ -895,7 +895,7 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_DETAILS, ClientVersionBuild.Zero, ClientVersionBuild.V5_1_0_16309)]
         public static void HandleQuestgiverDetails(Packet packet)
         {
-            packet.ReadGuid("QuestGiverGUID");
+            var questGiver = packet.ReadGuid("QuestGiverGUID");
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_0_2_9056))
                 packet.ReadGuid("InformUnit");
@@ -904,7 +904,8 @@ namespace WowPacketParser.Parsing.Parsers
 
             QuestDetails questDetails = new QuestDetails
             {
-                ID = id
+                ID = id,
+                QuestGiver = questGiver
             };
             packet.ReadCString("Title");
             packet.ReadCString("Details");
@@ -1288,14 +1289,15 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_QUEST_GIVER_OFFER_REWARD_MESSAGE)]
         public static void HandleQuestOfferReward(Packet packet)
         {
-            packet.ReadGuid("GUID");
+            var questGiver = packet.ReadGuid("GUID");
             uint entry = packet.ReadUInt32<QuestId>("Quest ID");
             packet.ReadCString("Title");
             string text = packet.ReadCString("Text");
             QuestOfferReward offerReward = new QuestOfferReward
             {
                 ID = entry,
-                RewardText = text
+                RewardText = text,
+                QuestGiver = questGiver
             };
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_0_1_13164))

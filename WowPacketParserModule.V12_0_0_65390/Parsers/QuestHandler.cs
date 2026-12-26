@@ -75,6 +75,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
             };
 
             CoreParsers.QuestHandler.AddQuestStarter(questgiverGUID, (uint)id);
+            questDetails.QuestGiver = questgiverGUID;
 
             packet.ReadInt32("QuestPackageID");
             packet.ReadInt32("PortraitGiver");
@@ -166,6 +167,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
             };
 
             CoreParsers.QuestHandler.AddQuestEnder(questgiverGUID, (uint)id);
+            questOfferReward.QuestGiver = questgiverGUID;
 
             packet.ReadInt32("SuggestedPartyMembers", indexes);
             packet.ReadInt32("QuestInfoID", indexes);

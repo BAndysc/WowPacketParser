@@ -253,6 +253,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             };
 
             CoreParsers.QuestHandler.AddQuestEnder(questgiverGUID, (uint)id);
+            questOfferReward.QuestGiver = questgiverGUID;
 
             packet.ReadInt32E<QuestFlags>("Flags");
             packet.ReadInt32E<QuestFlagsEx>("FlagsEx");
@@ -313,6 +314,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadBit("ResetByScheduler", indexes);
 
             CoreParsers.QuestHandler.AddQuestEnder(questgiverGUID, (uint)id);
+            questOfferReward.QuestGiver = questgiverGUID;
 
             return questOfferReward;
         }
@@ -813,6 +815,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             };
 
             CoreParsers.QuestHandler.AddQuestStarter(questgiverGUID, (uint)id);
+            questDetails.QuestGiver = questgiverGUID;
 
             packet.ReadInt32("QuestPackageID");
             packet.ReadInt32("PortraitGiver");
@@ -1425,6 +1428,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             };
 
             CoreParsers.QuestHandler.AddQuestStarter(questgiverGUID, (uint)id);
+            questDetails.QuestGiver = questgiverGUID;
 
             packet.ReadInt32("QuestPackageID");
             packet.ReadInt32("PortraitGiver");
