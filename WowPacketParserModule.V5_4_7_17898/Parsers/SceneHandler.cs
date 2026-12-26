@@ -1,4 +1,6 @@
-﻿using WowPacketParser.Enums;
+﻿using WowPacketParser.Enums.Version;
+using WowPacketParser.Proto;
+using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
@@ -11,11 +13,13 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
         [Parser(Opcode.SMSG_PLAY_SCENE)]
         public static void HandlePlayScene(Packet packet)
         {
+            var proto = packet.Holder.Scene = new() { Event = SceneEvent.ScenePlay };
             var transportGuid = new byte[8];
 
-            packet.ReadSingle("PosX");
-            packet.ReadSingle("PosZ");
-            packet.ReadSingle("PosY");
+            var x = packet.ReadSingle("PosX");
+            var z = packet.ReadSingle("PosZ");
+            var y = packet.ReadSingle("PosY");
+            proto.Position = new Vector3(x, y, z);
 
             bool hasSceneInstanceId = !packet.ReadBit();
             packet.ReadBit(); // fake
@@ -29,7 +33,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             bool hasSceneScriptPackageId = !packet.ReadBit();
 
             if (hasOrientation)
-                packet.ReadSingle("PosO");
+                proto.Facing = packet.ReadSingle("PosO");
 
             foreach (byte idx in new byte[] { 6, 7, 0, 2, 3, 4, 1, 5 })
                 packet.ReadXORByte(transportGuid, idx);
@@ -45,14 +49,15 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             };
 
             if (hasSceneInstanceId)
-                packet.ReadUInt32("SceneInstanceID");
+                proto.InstanceId = packet.ReadUInt32("SceneInstanceID");
 
             if (hasPlayBackFlags)
-                scene.Flags = packet.ReadUInt32("PlaybackFlags");
+                scene.Flags = proto.Flags = packet.ReadUInt32("PlaybackFlags");
 
             if (hasSceneScriptPackageId)
-                scene.ScriptPackageID = packet.ReadUInt32("SceneScriptPackageID");
+                scene.ScriptPackageID = proto.ScriptPackageId = packet.ReadUInt32("SceneScriptPackageID");
 
+            proto.SceneId = (uint)sceneId;
             if (sceneId != 0) // SPELL_EFFECT_195 plays scenes by SceneScriptPackageID and sets SceneID = 0 (there are no Scenes which have SceneID = 0)
                 Storage.Scenes.Add(scene, packet.TimeSpan);
         }

@@ -1,4 +1,6 @@
-﻿using WowPacketParser.Enums;
+﻿using WowPacketParser.Enums.Version;
+using WowPacketParser.Proto;
+using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
@@ -11,30 +13,36 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_CANCEL_SCENE)]
         public static void HandleMiscScene(Packet packet)
         {
-            packet.ReadUInt32("SceneInstanceID");
+            packet.Holder.Scene = new()
+            {
+                Event = SceneEvent.SceneCancel,
+                InstanceId = packet.ReadUInt32("SceneInstanceID")
+            };
         }
 
         [Parser(Opcode.SMSG_PLAY_SCENE)]
         public static void HandlePlayScene(Packet packet)
         {
+            var proto = packet.Holder.Scene = new() { Event = SceneEvent.ScenePlay };
             var sceneId = packet.ReadInt32("SceneID");
             SceneTemplate scene = new SceneTemplate
             {
                 SceneID = (uint)sceneId
             };
 
-            scene.Flags = (uint)packet.ReadInt32("PlaybackFlags");
-            packet.ReadInt32("SceneInstanceID");
-            scene.ScriptPackageID = (uint)packet.ReadInt32("SceneScriptPackageID");
+            scene.Flags = proto.Flags = (uint)packet.ReadInt32("PlaybackFlags");
+            proto.InstanceId = (uint)packet.ReadInt32("SceneInstanceID");
+            scene.ScriptPackageID = proto.ScriptPackageId = (uint)packet.ReadInt32("SceneScriptPackageID");
             packet.ReadPackedGuid128("TransportGUID");
-            packet.ReadVector3("Pos");
-            packet.ReadSingle("Facing");
+            proto.Position = packet.ReadVector3("Pos");
+            proto.Facing = packet.ReadSingle("Facing");
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
-                packet.ReadInt32("MovieID");
+                proto.Movie = (uint)packet.ReadInt32("MovieID");
 
             scene.Encrypted = packet.ReadBit("Encrypted");
 
+            proto.SceneId = (uint)sceneId;
             if (sceneId != 0) // SPELL_EFFECT_195 plays scenes by SceneScriptPackageID and sets SceneID = 0 (there are no Scenes which have SceneID = 0)
                 Storage.Scenes.Add(scene, packet.TimeSpan);
         }
@@ -43,16 +51,21 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.CMSG_SCENE_PLAYBACK_COMPLETE)]
         public static void HandlScenePlaybackCanceled(Packet packet)
         {
-            packet.ReadUInt32("SceneInstanceID");
+            var proto = packet.Holder.Scene = new();
+            proto.Event = packet.Opcode == Opcodes.GetOpcode(Opcode.CMSG_SCENE_PLAYBACK_COMPLETE, Direction.ClientToServer)
+                ? SceneEvent.SceneComplete
+                : SceneEvent.SceneSkipped;
+            proto.InstanceId = packet.ReadUInt32("SceneInstanceID");
             packet.ReadUInt32("TimePassed");
         }
 
         [Parser(Opcode.CMSG_SCENE_TRIGGER_EVENT)]
         public static void HandleSceneTriggerEvent(Packet packet)
         {
+            var proto = packet.Holder.Scene = new() { Event = SceneEvent.SceneTrigger };
             var len = packet.ReadBits(6);
-            packet.ReadUInt32("SceneInstanceID");
-            packet.ReadWoWString("Event", len);
+            proto.InstanceId = packet.ReadUInt32("SceneInstanceID");
+            proto.Trigger = packet.ReadWoWString("Event", len);
         }
     }
 }

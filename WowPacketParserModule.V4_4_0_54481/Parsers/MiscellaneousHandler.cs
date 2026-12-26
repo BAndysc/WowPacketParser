@@ -1,4 +1,5 @@
-﻿using System;
+﻿using WowPacketParser.Enums.Version;
+using System;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
@@ -307,7 +308,9 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_TRIGGER_MOVIE)]
         public static void HandleTriggerSequence(Packet packet)
         {
-            packet.ReadInt32("CinematicID");
+            var movie = packet.Holder.TriggerMovie = new();
+            movie.IsCinematic = packet.Opcode == Opcodes.GetOpcode(Opcode.SMSG_TRIGGER_CINEMATIC, Direction.ServerToClient);
+            movie.Id = (uint)packet.ReadInt32("CinematicID");
         }
 
         [Parser(Opcode.SMSG_EXPLORATION_EXPERIENCE)]
