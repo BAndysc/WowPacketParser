@@ -21,6 +21,9 @@ namespace WowPacketParser.Loading
 // ReSharper restore InconsistentNaming
         }
 
+        // T-Sniffer 2.0: 3.1 with a longer session key
+        private const PktVersion V3_1WithLongKey = (PktVersion)0x311;
+
         private BinaryReader _reader;
 
         private readonly SniffType _sniffType;
@@ -51,6 +54,12 @@ namespace WowPacketParser.Loading
             }
 
             _pktVersion = (PktVersion)_reader.ReadUInt16();      // sniff version
+            int sessionKeyLength = 40;
+            if (_pktVersion == V3_1WithLongKey)
+            {
+                _pktVersion = PktVersion.V3_1;
+                sessionKeyLength = 104;
+            }
 
             int additionalLength;
 
@@ -95,7 +104,7 @@ namespace WowPacketParser.Loading
                     _snifferId = _reader.ReadByte();                                        // sniffer id
                     SetBuild(_reader.ReadUInt32());                                         // client build
                     SetLocale(Encoding.ASCII.GetString(_reader.ReadBytes(4)));              // client locale
-                    _reader.ReadBytes(40);                                                  // session key
+                    _reader.ReadBytes(sessionKeyLength);                                    // session key
                     _startTime = Utilities.GetDateTimeFromUnixTime(_reader.ReadUInt32());   // start time
                     _startTickCount = _reader.ReadUInt32();                                 // start tick count
                     additionalLength = _reader.ReadInt32();
