@@ -101,7 +101,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
                 packet.ReadInt32("Int34");
 
             packet.ReadTime("Last Weekly Reset");
-            packet.ReadInt32("Instance Difficulty ID");
+            packet.Holder.WorldServerInfo = new PacketWorldServerInfo { DifficultyId = (uint)packet.ReadInt32("Instance Difficulty ID") };
             packet.ReadBool("Is On Tournament Realm");
 
             if (bit14)

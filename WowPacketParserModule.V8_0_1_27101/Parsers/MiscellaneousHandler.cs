@@ -1,6 +1,7 @@
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 using CoreParsers = WowPacketParser.Parsing.Parsers;
 
 namespace WowPacketParserModule.V8_0_1_27101.Parsers
@@ -355,6 +356,7 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
         public static void HandleWorldServerInfo(Packet packet)
         {
             CoreParsers.MovementHandler.CurrentDifficultyID = packet.ReadUInt32<DifficultyId>("DifficultyID");
+            packet.Holder.WorldServerInfo = new PacketWorldServerInfo { DifficultyId = CoreParsers.MovementHandler.CurrentDifficultyID.Value };
             packet.ReadByte("IsTournamentRealm");
 
             packet.ReadBit("XRealmPvpAlert");

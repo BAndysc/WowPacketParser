@@ -253,6 +253,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleWorldServerInfo(Packet packet)
         {
             CoreParsers.MovementHandler.CurrentDifficultyID = packet.ReadUInt32<DifficultyId>("DifficultyID");
+            packet.Holder.WorldServerInfo = new PacketWorldServerInfo { DifficultyId = CoreParsers.MovementHandler.CurrentDifficultyID.Value };
             packet.ReadByte("IsTournamentRealm");
             packet.ReadTime("WeeklyReset");
 

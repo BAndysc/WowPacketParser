@@ -498,6 +498,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                 CoreParsers.MovementHandler.CurrentDifficultyID = (uint)packet.ReadInt16<DifficultyId>("DifficultyID");
             else
                 CoreParsers.MovementHandler.CurrentDifficultyID = packet.ReadUInt32<DifficultyId>("DifficultyID");
+            packet.Holder.WorldServerInfo = new PacketWorldServerInfo { DifficultyId = CoreParsers.MovementHandler.CurrentDifficultyID.Value };
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V11_2_7_64632))
             {

@@ -718,7 +718,7 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.ReadInt32("Restricted Account Max Money");
 
             packet.ReadTime("Last Weekly Reset");
-            packet.ReadInt32("Instance Difficulty ID");
+            packet.Holder.WorldServerInfo = new PacketWorldServerInfo { DifficultyId = (uint)packet.ReadInt32("Instance Difficulty ID"), IsIndex = true };
         }
 
         [Parser(Opcode.CMSG_REQUEST_HONOR_STATS)]

@@ -225,6 +225,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         public static void HandleWorldServerInfo(Packet packet)
         {
             CoreParsers.MovementHandler.CurrentDifficultyID = packet.ReadUInt32<DifficultyId>("DifficultyID");
+            packet.Holder.WorldServerInfo = new PacketWorldServerInfo { DifficultyId = CoreParsers.MovementHandler.CurrentDifficultyID.Value };
 
             packet.ReadBit("IsTournamentRealm");
             packet.ReadBit("XRealmPvpAlert");
