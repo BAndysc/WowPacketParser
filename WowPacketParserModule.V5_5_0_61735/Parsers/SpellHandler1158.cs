@@ -352,7 +352,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packetSpellData.Caster = packet.ReadPackedGuid128("CasterUnit", idx);
 
             packetSpellData.CastGuid = packet.ReadPackedGuid128("CastID", idx);
-            packet.ReadPackedGuid128("OriginalCastID", idx);
+            packetSpellData.TriggeredBySpell = packet.ReadPackedGuid128("OriginalCastID", idx).GetEntry();
 
             var spellID = packetSpellData.Spell = packet.ReadUInt32<SpellId>("SpellID", idx);
             packet.ReadUInt32("SpellXSpellVisualID", idx);
