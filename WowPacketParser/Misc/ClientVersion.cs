@@ -1936,6 +1936,9 @@ namespace WowPacketParser.Misc
 
         public static string VersionString => Build.ToString();
 
+        /// <summary>7 of V7_3_0_24500. 0 = not known</summary>
+        public static uint MajorVersion => VersionString.StartsWith('V') && uint.TryParse(VersionString.Split('_')[0].Substring(1), out var major) ? major : 0;
+
         public static ClientType Expansion => GetExpansion(Build);
 
         private static ClientType GetExpansion(ClientVersionBuild build)
