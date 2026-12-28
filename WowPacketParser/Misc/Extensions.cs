@@ -382,7 +382,7 @@ namespace WowPacketParser.Misc
         {
             return new()
             {
-                ItemID = item.ItemID ?? 0,
+                ItemID = item.ItemID,
                 ItemVisual = item.ItemVisual ?? 0,
                 ItemAppearanceModID = item.ItemAppearanceModID ?? 0
             };
