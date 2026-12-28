@@ -50,6 +50,9 @@ namespace WowPacketParser
             // config options are handled in Misc.Settings
             Utilities.RemoveConfigOptions(ref files);
 
+            if (Settings.ParentProcessId != 0)
+                ParentProcess.ExitTogetherWith(Settings.ParentProcessId);
+
             if (!Settings.UseStandardInput && !Utilities.GetFiles(ref files))
             {
                 EndPrompt();

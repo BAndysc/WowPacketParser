@@ -47,6 +47,7 @@ namespace WowPacketParser.Misc
         public static readonly bool ParseAllHotfixes = Conf.GetBoolean("ParseAllHotfixes", false);
         public static readonly bool UseStandardInput = Conf.GetBoolean("stdin", false);
         public static readonly bool UseStandardOutput = Conf.GetBoolean("stdout", false);
+        public static readonly int ParentProcessId = Conf.GetInt("ParentProcessId", 0);
 
         public static readonly bool SSHEnabled = Conf.GetBoolean("SSHEnabled", false);
         public static readonly string SSHHost = Conf.GetString("SSHHost", "localhost");

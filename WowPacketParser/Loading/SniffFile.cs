@@ -308,8 +308,11 @@ namespace WowPacketParser.Loading
 
                         if (protoOutputStream != null)
                         {
-                            packets.WriteTo(protoOutputStream);
-                            protoOutputStream.Close();
+                            lock (ParentProcess.OutputLock)
+                            {
+                                packets.WriteTo(protoOutputStream);
+                                protoOutputStream.Close();
+                            }
                         }
 
                         _stats.SetEndTime(DateTime.Now);
