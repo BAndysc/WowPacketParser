@@ -536,6 +536,7 @@ namespace WowPacketParser.Enums.Version.V7_2_0_23826
             {Opcode.CMSG_QUEST_CONFIRM_ACCEPT, 0x349F},
             {Opcode.CMSG_QUEST_GIVER_ACCEPT_QUEST, 0x3498},
             {Opcode.CMSG_QUEST_GIVER_CHOOSE_REWARD, 0x349B},
+            {Opcode.CMSG_QUEST_GIVER_CLOSE_QUEST, 0x353F},
             {Opcode.CMSG_QUEST_GIVER_COMPLETE_QUEST, 0x3499},
             {Opcode.CMSG_QUEST_GIVER_HELLO, 0x3495},
             {Opcode.CMSG_QUEST_GIVER_QUERY_QUEST, 0x3496},

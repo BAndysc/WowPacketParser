@@ -10,6 +10,13 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
 {
     public static class QuestHandler
     {
+        // sent instead of CMSG_QUEST_GIVER_ACCEPT_QUEST for quests which are accepted automatically
+        [Parser(Opcode.CMSG_QUEST_GIVER_CLOSE_QUEST)]
+        public static void HandleQuestGiverCloseQuest(Packet packet)
+        {
+            packet.Holder.QuestGiverAcceptQuest = new() { QuestId = packet.ReadUInt32<QuestId>("QuestID") };
+        }
+
         public static void ReadQuestRewards(Packet packet, params object[] idx)
         {
             packet.ReadInt32("ChoiceItemCount", idx);

@@ -1759,7 +1759,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_QUEST_GIVER_CLOSE_QUEST, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleQuestGiverCloseQuest(Packet packet)
         {
-            packet.ReadUInt32<QuestId>("QuestID");
+            packet.Holder.QuestGiverAcceptQuest = new() { QuestId = packet.ReadUInt32<QuestId>("QuestID") };
         }
 
         [Parser(Opcode.CMSG_QUEST_GIVER_COMPLETE_QUEST, ClientVersionBuild.V3_4_4_59817)]
