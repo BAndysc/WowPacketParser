@@ -140,6 +140,7 @@ namespace WowPacketParser.Parsing.Parsers
                         RunSpeed = moveInfo.RunSpeed,
                         Transport = transport
                     };
+                    createObject.Movement.SetMoveState(moveInfo);
                     if (moveInfo.CreationSpline is { Duration: > 0, Points.Count: > 1 } way)
                         createObject.Movement.SplineData = new MovementSplineData { MoveData = way };
                 }

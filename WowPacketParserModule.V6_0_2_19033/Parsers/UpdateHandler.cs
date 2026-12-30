@@ -133,9 +133,12 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             if (hasMovementUpdate) // 392
             {
                 var movementUpdate = createObject.Movement = new();
+                var (noBirthAnim, playHoverAnim) = (moveInfo.NoBirthAnim, moveInfo.PlayHoverAnim);
                 moveInfo = ReadMovementStatusData(packet, movementUpdate, index);
+                (moveInfo.NoBirthAnim, moveInfo.PlayHoverAnim) = (noBirthAnim, playHoverAnim);
 
                 movementUpdate.WalkSpeed = moveInfo.WalkSpeed = packet.ReadSingle("WalkSpeed", index) / 2.5f;
+                movementUpdate.SetMoveState(moveInfo);
                 movementUpdate.RunSpeed = moveInfo.RunSpeed = packet.ReadSingle("RunSpeed", index) / 7.0f;
                 packet.ReadSingle("RunBackSpeed", index);
                 packet.ReadSingle("SwimSpeed", index);

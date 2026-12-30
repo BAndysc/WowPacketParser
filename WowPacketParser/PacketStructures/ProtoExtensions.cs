@@ -229,6 +229,17 @@ namespace WowPacketParser.PacketStructures
             return universal;
         }
 
+        /// <summary>
+        /// How a unit which was created moves. The clients before 4.x have other numbers for the same flags.
+        /// </summary>
+        public static void SetMoveState(this MovementUpdate update, MovementInfo info)
+        {
+            var isOldClient = ClientVersion.Branch == ClientBranch.Retail && ClientVersion.RemovedInVersion(ClientVersionBuild.V4_0_1_13164);
+            update.GravityDisabled = isOldClient ? info.Flags.HasAnyFlag(MovementFlag.DisableGravity) : info.Flags.HasAnyFlag(Enums.v4.MovementFlag.DisableGravity);
+            update.Rooted = isOldClient ? info.Flags.HasAnyFlag(MovementFlag.Root) : info.Flags.HasAnyFlag(Enums.v4.MovementFlag.Root);
+            update.PlaysHoverAnimation = info.PlayHoverAnim;
+        }
+
         public static CreateObjectType ToCreateObjectType(this UpdateTypeCataclysm updateTypeCataclysm)
         {
             if (updateTypeCataclysm == UpdateTypeCataclysm.CreateObject1)
