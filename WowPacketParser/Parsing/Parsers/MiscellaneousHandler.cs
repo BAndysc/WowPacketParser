@@ -513,8 +513,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_EXPLORATION_EXPERIENCE)]
         public static void HandleExplorationExperience(Packet packet)
         {
-            packet.ReadUInt32<AreaId>("Area ID");
-            packet.ReadUInt32("Experience");
+            var explored = packet.Holder.Exploration = new();
+            explored.Area = (uint)packet.ReadUInt32<AreaId>("Area ID");
+            explored.Experience = packet.ReadUInt32("Experience");
         }
 
         [Parser(Opcode.SMSG_START_MIRROR_TIMER)]

@@ -428,9 +428,9 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             return packetSpellData;
         }
 
-        public static void ReadLearnedSpellInfo(Packet packet, params object[] indexes)
+        public static uint ReadLearnedSpellInfo(Packet packet, params object[] indexes)
         {
-            packet.ReadInt32<SpellId>("SpellID", indexes);
+            var spell = (uint)packet.ReadInt32<SpellId>("SpellID", indexes);
             packet.ReadBit("IsFavorite", indexes);
             var hasEquipableSpellInvSlot = packet.ReadBit();
             var hasSuperceded = packet.ReadBit();
@@ -445,6 +445,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
 
             if (hasTraitDefinition)
                 packet.ReadInt32("TraitDefinitionID", indexes);
+            return spell;
         }
 
         public static void ReadMissileTrajectoryRequest(Packet packet, params object[] idx)
@@ -1359,13 +1360,14 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.SMSG_LEARNED_SPELLS)]
         public static void HandleLearnedSpells(Packet packet)
         {
+            var learned = packet.Holder.LearnedSpells = new();
             var spellCount = packet.ReadUInt32();
             packet.ReadUInt32("SpecializationID");
-            packet.ReadBit("SuppressMessaging");
+            learned.IsSilent = packet.ReadBit("SuppressMessaging");
             packet.ResetBitReader();
 
             for (var i = 0; i < spellCount; ++i)
-                ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i);
+                learned.Spells.Add(ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i));
         }
 
         [Parser(Opcode.SMSG_UNLEARNED_SPELLS)]

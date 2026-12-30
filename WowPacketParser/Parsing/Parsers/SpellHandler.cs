@@ -884,7 +884,8 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LEARNED_SPELL)]
         public static void HandleLearnedSpell(Packet packet)
         {
-            packet.ReadInt32<SpellId>("Spell ID");
+            var learned = packet.Holder.LearnedSpells = new();
+            learned.Spells.Add((uint)packet.ReadInt32<SpellId>("Spell ID"));
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_3_0_10958))
             {

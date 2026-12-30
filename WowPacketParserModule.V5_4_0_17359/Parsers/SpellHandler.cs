@@ -5,6 +5,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V5_4_0_17359.Parsers
 {
@@ -25,12 +26,13 @@ namespace WowPacketParserModule.V5_4_0_17359.Parsers
         [Parser(Opcode.SMSG_LEARNED_SPELLS)]
         public static void HandleLearnedSpells(Packet packet)
         {
-            packet.ReadBit("SuppressMessaging");
+            var learned = packet.Holder.LearnedSpells = new();
+            learned.IsSilent = packet.ReadBit("SuppressMessaging");
 
             var count = packet.ReadBits("Spell Count", 22);
 
             for (var i = 0; i < count; ++i)
-                packet.ReadInt32<SpellId>("Spell ID", i);
+                learned.Spells.Add((uint)packet.ReadInt32<SpellId>("Spell ID", i));
         }
 
         [Parser(Opcode.SMSG_UNLEARNED_SPELLS)]

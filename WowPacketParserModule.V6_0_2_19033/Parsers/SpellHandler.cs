@@ -134,11 +134,12 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_LEARNED_SPELLS)]
         public static void HandleLearnedSpells(Packet packet)
         {
+            var learned = packet.Holder.LearnedSpells = new();
             var count = packet.ReadUInt32("Spell Count");
 
             for (var i = 0; i < count; ++i)
-                packet.ReadInt32<SpellId>("Spell ID", i);
-            packet.ReadBit("SuppressMessaging");
+                learned.Spells.Add((uint)packet.ReadInt32<SpellId>("Spell ID", i));
+            learned.IsSilent = packet.ReadBit("SuppressMessaging");
         }
 
         [Parser(Opcode.SMSG_SEND_KNOWN_SPELLS)]

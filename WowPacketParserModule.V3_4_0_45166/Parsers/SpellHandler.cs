@@ -533,9 +533,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             ReadTalentInfoUpdate(packet);
         }
 
-        public static void ReadLearnedSpellInfo(Packet packet, params object[] indexes)
+        public static uint ReadLearnedSpellInfo(Packet packet, params object[] indexes)
         {
-            packet.ReadInt32<SpellId>("SpellID", indexes);
+            var spell = (uint)packet.ReadInt32<SpellId>("SpellID", indexes);
             packet.ReadBit("IsFavorite", indexes);
             var hasEquipableSpellInvSlot = packet.ReadBit();
             var hasSuperceded = packet.ReadBit();
@@ -550,18 +550,20 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
 
             if (hasTraitDefinition)
                 packet.ReadInt32("TraitDefinitionID", indexes);
+            return spell;
         }
 
         [Parser(Opcode.SMSG_LEARNED_SPELLS, ClientVersionBuild.V3_4_3_51505)]
         public static void HandleLearnedSpells(Packet packet)
         {
+            var learned = packet.Holder.LearnedSpells = new();
             var spellCount = packet.ReadUInt32();
             packet.ReadUInt32("SpecializationID");
-            packet.ReadBit("SuppressMessaging");
+            learned.IsSilent = packet.ReadBit("SuppressMessaging");
             packet.ResetBitReader();
 
             for (var i = 0; i < spellCount; ++i)
-                ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i);
+                learned.Spells.Add(ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i));
         }
 
         [Parser(Opcode.SMSG_ACTIVE_GLYPHS)]

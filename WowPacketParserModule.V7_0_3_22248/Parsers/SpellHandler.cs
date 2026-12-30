@@ -440,16 +440,17 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         [Parser(Opcode.SMSG_LEARNED_SPELLS)]
         public static void HandleLearnedSpells(Packet packet)
         {
+            var learned = packet.Holder.LearnedSpells = new();
             var spellCount = packet.ReadUInt32("SpellCount");
             var favoriteSpellCount = packet.ReadUInt32("FavoriteSpellCount");
 
             for (var i = 0; i < spellCount; ++i)
-                packet.ReadInt32<SpellId>("SpellID", i);
+                learned.Spells.Add((uint)packet.ReadInt32<SpellId>("SpellID", i));
 
             for (var i = 0; i < favoriteSpellCount; ++i)
                 packet.ReadInt32<SpellId>("FavoriteSpellID", i);
 
-            packet.ReadBit("SuppressMessaging");
+            learned.IsSilent = packet.ReadBit("SuppressMessaging");
         }
 
         [Parser(Opcode.SMSG_UPDATE_TALENT_DATA)]

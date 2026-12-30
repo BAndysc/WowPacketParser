@@ -1,14 +1,15 @@
 ﻿using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V10_0_0_46181.Parsers
 {
     public static class SpellHandler
     {
-        public static void ReadLearnedSpellInfo(Packet packet, params object[] indexes)
+        public static uint ReadLearnedSpellInfo(Packet packet, params object[] indexes)
         {
-            packet.ReadInt32<SpellId>("SpellID", indexes);
+            var spell = (uint)packet.ReadInt32<SpellId>("SpellID", indexes);
             packet.ReadBit("IsFavorite", indexes);
             var hasEquipableSpellInvSlot = packet.ReadBit();
             var hasSuperceded = packet.ReadBit();
@@ -23,23 +24,25 @@ namespace WowPacketParserModule.V10_0_0_46181.Parsers
 
             if (hasTraitDefinition)
                 packet.ReadInt32("TraitDefinitionID", indexes);
+            return spell;
         }
 
         [Parser(Opcode.SMSG_LEARNED_SPELLS)]
         public static void HandleLearnedSpells(Packet packet)
         {
+            var learned = packet.Holder.LearnedSpells = new();
             var spellCount = packet.ReadUInt32();
             packet.ReadUInt32("SpecializationID");
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_0_7_68182))
                 packet.ReadInt32("MinActionBarSlot");
 
-            packet.ReadBit("SuppressMessaging");
+            learned.IsSilent = packet.ReadBit("SuppressMessaging");
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V11_2_0_62213))
                 packet.ReadBit("TraitGrantedByAura");
             packet.ResetBitReader();
 
             for (var i = 0; i < spellCount; ++i)
-                ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i);
+                learned.Spells.Add(ReadLearnedSpellInfo(packet, "ClientLearnedSpellData", i));
         }
 
         [Parser(Opcode.SMSG_SUPERCEDED_SPELLS)]
