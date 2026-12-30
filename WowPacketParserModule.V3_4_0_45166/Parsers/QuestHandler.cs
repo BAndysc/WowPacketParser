@@ -1314,14 +1314,16 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         {
             var int1 = packet.ReadInt32("QuestCompletionNPCsCount");
 
+            var questEnders = packet.Holder.QuestEnders = new();
             // QuestCompletionNPC
             for (var i = 0; i < int1; ++i)
             {
-                packet.ReadInt32("Quest Id", i);
+                var ofQuest = new QuestEnders { Quest = (uint)packet.ReadInt32("Quest Id", i) };
+                questEnders.Quests.Add(ofQuest);
 
                 var int4 = packet.ReadInt32("NpcCount", i);
                 for (var j = 0; j < int4; ++j)
-                    packet.ReadInt32("Npc", i, j);
+                    CoreParsers.QuestHandler.AddQuestEnder(ofQuest, packet.ReadInt32("Npc", i, j));
             }
         }
 

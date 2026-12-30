@@ -679,13 +679,15 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         {
             var questCount = packet.ReadInt32("QuestCount");
 
+            var questEnders = packet.Holder.QuestEnders = new();
             for (var i = 0; i < questCount; ++i)
             {
-                packet.ReadInt32<QuestId>("QuestID", i);
+                var ofQuest = new QuestEnders { Quest = (uint)packet.ReadInt32<QuestId>("QuestID", i) };
+                questEnders.Quests.Add(ofQuest);
 
                 var npcCount = packet.ReadInt32("NpcCount", i);
                 for (var j = 0; j < npcCount; ++j)
-                    packet.ReadInt32("Npc", i, j);
+                    CoreParsers.QuestHandler.AddQuestEnder(ofQuest, packet.ReadInt32("Npc", i, j));
             }
         }
 

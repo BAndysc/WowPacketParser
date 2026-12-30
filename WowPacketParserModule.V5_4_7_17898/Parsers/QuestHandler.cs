@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
 using CoreParsers = WowPacketParser.Parsing.Parsers;
@@ -42,12 +43,15 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             for (var i = 0; i < bits10; ++i)
                 bits4[i] = packet.ReadBits(22);
 
+            var questEnders = packet.Holder.QuestEnders = new();
             for (var i = 0; i < bits10; ++i)
             {
+                var ofQuest = new QuestEnders();
+                questEnders.Quests.Add(ofQuest);
                 for (var j = 0; j < bits4[i]; ++j)
-                    packet.ReadInt32("Creature", i, j);
+                    CoreParsers.QuestHandler.AddQuestEnder(ofQuest, packet.ReadInt32("Creature", i, j));
 
-                packet.ReadInt32("Quest Id", i);
+                ofQuest.Quest = (uint)packet.ReadInt32("Quest Id", i);
             }
         }
 

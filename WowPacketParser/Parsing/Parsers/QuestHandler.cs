@@ -656,24 +656,39 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.ReadUInt32<QuestId>("Quest", i);
         }
 
+        /// <summary>Game objects have the highest bit set.</summary>
+        private const uint GameObjectMask = 0x80000000;
+
+        public static void AddQuestEnder(QuestEnders quest, int entry)
+        {
+            if (((uint)entry & GameObjectMask) != 0)
+                quest.GameObjects.Add((uint)entry & ~GameObjectMask);
+            else
+                quest.Creatures.Add((uint)entry);
+        }
+
         [Parser(Opcode.SMSG_QUEST_COMPLETION_NPC_RESPONSE, ClientVersionBuild.Zero, ClientVersionBuild.V4_3_4_15595)]
         public static void HandleQuestNpcQueryResponse(Packet packet)
         {
             var count = packet.ReadUInt32("Count");
+            var questEnders = packet.Holder.QuestEnders = new();
 
             for (var i = 0; i < count; ++i)
             {
+                var ofQuest = new QuestEnders();
+                questEnders.Quests.Add(ofQuest);
                 var count2 = packet.ReadUInt32("Number of NPC", i);
                 for (var j = 0; j < count2; ++j)
                 {
                     var entry = packet.ReadEntry();
+                    (entry.Value ? ofQuest.GameObjects : ofQuest.Creatures).Add((uint)entry.Key);
                     packet.AddValue(!entry.Value ? "Creature" : "GameObject",
                         StoreGetters.GetName(entry.Value ? StoreNameType.GameObject : StoreNameType.Unit, entry.Key), i, j);
                 }
             }
 
             for (var i = 0; i < count; ++i)
-                packet.ReadInt32<QuestId>("Quest ID", i);
+                questEnders.Quests[i].Quest = (uint)packet.ReadInt32<QuestId>("Quest ID", i);
         }
 
         [Parser(Opcode.SMSG_QUEST_COMPLETION_NPC_RESPONSE, ClientVersionBuild.V4_3_4_15595)]
@@ -685,12 +700,15 @@ namespace WowPacketParser.Parsing.Parsers
             for (int i = 0; i < count; ++i)
                 counts[i] = packet.ReadBits("Count", 24, i);
 
+            var questEnders = packet.Holder.QuestEnders = new();
             for (int i = 0; i < count; ++i)
             {
-                packet.ReadInt32<QuestId>("Quest ID", i);
+                var ofQuest = new QuestEnders { Quest = (uint)packet.ReadInt32<QuestId>("Quest ID", i) };
+                questEnders.Quests.Add(ofQuest);
                 for (int j = 0; j < counts[i]; ++j)
                 {
                     var entry = packet.ReadEntry();
+                    (entry.Value ? ofQuest.GameObjects : ofQuest.Creatures).Add((uint)entry.Key);
                     packet.AddValue(!entry.Value ? "Creature" : "GameObject",
                         StoreGetters.GetName(entry.Value ? StoreNameType.GameObject : StoreNameType.Unit, entry.Key), i, j);
                 }
