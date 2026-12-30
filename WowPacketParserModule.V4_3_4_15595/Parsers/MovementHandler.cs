@@ -121,11 +121,11 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         [Parser(Opcode.SMSG_NEW_WORLD)]
         public static void HandleNewWorld434(Packet packet)
         {
-            packet.ReadSingle("X");
-            packet.ReadSingle("Orientation");
-            packet.ReadSingle("Y");
+            var x = packet.ReadSingle("X");
+            var orientation = packet.ReadSingle("Orientation");
+            var y = packet.ReadSingle("Y");
             CoreParsers.MovementHandler.CurrentMapId = (uint)packet.ReadInt32<MapId>("MapID");
-            packet.ReadSingle("Z"); // seriously...
+            CoreParsers.MovementHandler.StoreNewWorld(packet, new Vector3(x, y, packet.ReadSingle("Z")), orientation); // seriously...
 
             packet.AddSniffData(StoreNameType.Map, (int)CoreParsers.MovementHandler.CurrentMapId, "NEW_WORLD");
         }
@@ -536,6 +536,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             var guid = new byte[8];
             var transGuid = new byte[8];
             var pos = new Vector4();
+            WowGuid transport = null;
 
             guid[6] = packet.ReadBit();
             guid[0] = packet.ReadBit();
@@ -559,7 +560,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             if (onTransport)
             {
                 packet.ParseBitStream(transGuid, 5, 6, 1, 7, 0, 2, 4, 3);
-                packet.WriteGuid("TransportGUID", transGuid);
+                transport = packet.WriteGuid("TransportGUID", transGuid);
             }
 
             packet.ReadUInt32("SequenceIndex");
@@ -580,7 +581,8 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             pos.Y = packet.ReadSingle();
 
             packet.AddValue("Pos", pos);
-            packet.WriteGuid("MoverGUID", guid);
+            var mover = packet.WriteGuid("MoverGUID", guid);
+            CoreParsers.MovementHandler.StoreTeleport(packet, mover, new Vector3(pos.X, pos.Y, pos.Z), pos.O, transport, hasVehicle);
         }
 
         [Parser(Opcode.MSG_MOVE_STOP)]

@@ -146,7 +146,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         public static void HandleNewWorld(Packet packet)
         {
             CoreParsers.MovementHandler.CurrentMapId = (uint)packet.ReadInt32<MapId>("Map");
-            packet.ReadVector4("Position");
+            CoreParsers.MovementHandler.StoreNewWorld(packet, packet.ReadVector4("Position"));
             packet.ReadUInt32("Reason");
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V12_1_7_71138))
                 packet.ReadUInt32("ServerID");
@@ -628,16 +628,17 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_MOVE_TELEPORT)]
         public static void HandleMoveTeleport(Packet packet)
         {
-            packet.ReadPackedGuid128("MoverGUID");
+            var mover = packet.ReadPackedGuid128("MoverGUID");
             packet.ReadInt32("SequenceIndex");
-            packet.ReadVector3("Position");
-            packet.ReadSingle("Facing");
+            var position = packet.ReadVector3("Position");
+            var facing = packet.ReadSingle("Facing");
+            WowGuid transport = null;
 
             var bit72 = packet.ReadBit("HasTransport");
             var bit56 = packet.ReadBit("HasVehicleTeleport");
 
             if (bit72)
-                packet.ReadPackedGuid128("TransportGUID");
+                transport = packet.ReadPackedGuid128("TransportGUID");
 
             // VehicleTeleport
             if (bit56)
@@ -646,6 +647,8 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
                 packet.ReadBit("VehicleExitVoluntary");
                 packet.ReadBit("VehicleExitTeleport");
             }
+
+            CoreParsers.MovementHandler.StoreTeleport(packet, mover, position, facing, transport, bit56);
         }
 
         [Parser(Opcode.CMSG_MOVE_GRAVITY_DISABLE_ACK)]

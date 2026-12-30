@@ -180,17 +180,18 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
         [Parser(Opcode.SMSG_MOVE_TELEPORT, ClientVersionBuild.V12_1_0_69214)]
         public static void HandleMoveTeleport(Packet packet)
         {
-            packet.ReadPackedGuid128("MoverGUID");
+            var mover = packet.ReadPackedGuid128("MoverGUID");
             packet.ReadInt32("SequenceIndex");
-            packet.ReadVector3("Position");
-            packet.ReadSingle("Facing");
+            var position = packet.ReadVector3("Position");
+            var facing = packet.ReadSingle("Facing");
+            WowGuid transport = null;
 
             var hasTransport = packet.ReadBit("HasTransport");
             var hasVehicleTeleport = packet.ReadBit("HasVehicleTeleport");
             packet.ReadBit("PreloadWorld");
 
             if (hasTransport)
-                packet.ReadPackedGuid128("TransportGUID");
+                transport = packet.ReadPackedGuid128("TransportGUID");
 
             if (hasVehicleTeleport)
             {
@@ -200,6 +201,8 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
                 packet.ReadBit("VehicleExitVoluntary");
                 packet.ReadBit("VehicleExitTeleport");
             }
+
+            WowPacketParser.Parsing.Parsers.MovementHandler.StoreTeleport(packet, mover, position, facing, transport, hasVehicleTeleport);
         }
     }
 }

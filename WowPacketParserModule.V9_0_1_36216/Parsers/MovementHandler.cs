@@ -12,7 +12,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
         public static void HandleNewWorld(Packet packet)
         {
             CoreParsers.MovementHandler.CurrentMapId = (uint)packet.ReadInt32<MapId>("Map");
-            packet.ReadVector4("Position");
+            CoreParsers.MovementHandler.StoreNewWorld(packet, packet.ReadVector4("Position"));
             packet.ReadInt32("FloorDifficulty");
             packet.ReadInt32("FloorIndex");
             packet.ReadUInt32("Reason");

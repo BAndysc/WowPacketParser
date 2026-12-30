@@ -336,10 +336,11 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         [Parser(Opcode.SMSG_MOVE_TELEPORT)]
         public static void HandleMoveTeleport(Packet packet)
         {
-            packet.ReadPackedGuid128("MoverGUID");
+            var mover = packet.ReadPackedGuid128("MoverGUID");
             packet.ReadInt32("SequenceIndex");
-            packet.ReadVector3("Position");
-            packet.ReadSingle("Facing");
+            var position = packet.ReadVector3("Position");
+            var facing = packet.ReadSingle("Facing");
+            WowGuid transport = null;
             packet.ReadByte("PreloadWorld");
 
             var hasVehicleTeleport = false;
@@ -365,7 +366,9 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
             }
 
             if (hasTransport)
-                packet.ReadPackedGuid128("TransportGUID");
+                transport = packet.ReadPackedGuid128("TransportGUID");
+
+            CoreParsers.MovementHandler.StoreTeleport(packet, mover, position, facing, transport, hasVehicleTeleport);
         }
 
         [HasSniffData]
@@ -373,7 +376,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandleNewWorld(Packet packet)
         {
             WowPacketParser.Parsing.Parsers.MovementHandler.CurrentMapId = (uint)packet.ReadInt32<MapId>("Map");
-            packet.ReadVector4("Position");
+            WowPacketParser.Parsing.Parsers.MovementHandler.StoreNewWorld(packet, packet.ReadVector4("Position"));
             packet.ReadUInt32("Reason");
             packet.ReadVector3("MovementOffset");
 

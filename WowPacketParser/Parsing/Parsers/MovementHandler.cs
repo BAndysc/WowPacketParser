@@ -536,7 +536,7 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandleEnterWorld(Packet packet)
         {
             CurrentMapId = (uint) packet.ReadInt32<MapId>("Map ID");
-            packet.ReadVector4("Position");
+            StoreNewWorld(packet, packet.ReadVector4("Position"));
 
             packet.AddSniffData(StoreNameType.Map, (int) CurrentMapId, "NEW_WORLD");
         }
@@ -545,9 +545,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_NEW_WORLD, ClientVersionBuild.V4_2_2_14545, ClientVersionBuild.V4_3_4_15595)]
         public static void HandleNewWorld422(Packet packet)
         {
-            packet.ReadVector3("Position");
+            var position = packet.ReadVector3("Position");
             CurrentMapId = (uint) packet.ReadInt32<MapId>("Map");
-            packet.ReadSingle("Orientation");
+            StoreNewWorld(packet, position, packet.ReadSingle("Orientation"));
 
             packet.AddSniffData(StoreNameType.Map, (int)CurrentMapId, "NEW_WORLD");
         }
@@ -557,10 +557,10 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandleNewWorld510(Packet packet)
         {
             CurrentMapId = (uint)packet.ReadInt32<MapId>("Map");
-            packet.ReadSingle("Y");
-            packet.ReadSingle("Orientation");
-            packet.ReadSingle("X");
-            packet.ReadSingle("Z");
+            var y = packet.ReadSingle("Y");
+            var orientation = packet.ReadSingle("Orientation");
+            var x = packet.ReadSingle("X");
+            StoreNewWorld(packet, new Vector3(x, y, packet.ReadSingle("Z")), orientation);
 
             packet.AddSniffData(StoreNameType.Map, (int)CurrentMapId, "NEW_WORLD");
         }
@@ -607,6 +607,23 @@ namespace WowPacketParser.Parsing.Parsers
                 Handler.Parse(newpacket, true);
         }
 
+        /// <summary>The map is the current one already.</summary>
+        public static void StoreNewWorld(Packet packet, Vector4 position) => StoreNewWorld(packet, new Vector3(position.X, position.Y, position.Z), position.O);
+
+        public static void StoreNewWorld(Packet packet, Vector3 position, float orientation)
+        {
+            // the same handler reads where the player logs in
+            if (packet.Opcode == Opcodes.GetOpcode(Opcode.SMSG_NEW_WORLD, Direction.ServerToClient))
+                packet.Holder.Teleport = new() { Position = position, Orientation = orientation, IsOtherMap = true, Map = CurrentMapId };
+        }
+
+        public static void StoreTeleport(Packet packet, WowGuid mover, Vector3 position, float orientation, WowGuid transport, bool leavesVehicle = false)
+        {
+            var teleport = packet.Holder.Teleport = new() { Mover = mover, Position = position, Orientation = orientation, LeavesVehicle = leavesVehicle };
+            if (transport != null && !transport.IsEmpty())
+                teleport.Transport = transport;
+        }
+
         [Parser(Opcode.MSG_MOVE_TELEPORT_ACK, ClientVersionBuild.Zero, ClientVersionBuild.V4_3_4_15595)]
         public static void HandleTeleportAck(Packet packet)
         {
@@ -615,7 +632,8 @@ namespace WowPacketParser.Parsing.Parsers
 
             if (packet.Direction == Direction.ServerToClient)
             {
-                ReadMovementInfo(packet, guid);
+                if (ReadMovementInfo(packet, guid) is { } info)
+                    StoreTeleport(packet, guid, info.Position, info.Orientation, info.Transport?.Guid);
             }
             else
             {
