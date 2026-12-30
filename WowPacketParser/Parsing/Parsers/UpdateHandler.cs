@@ -67,15 +67,15 @@ namespace WowPacketParser.Parsing.Parsers
                         updateObject.Created.Add(createObject);
                         break;
                     }
-                    case "FarObjects":
                     case "NearObjects":
                     {
                         ReadObjectsBlock(packet, i);
                         break;
                     }
+                    case "FarObjects":
                     case "DestroyObjects":
                     {
-                        ReadDestroyObjectsBlock(packet, i);
+                        ReadOutOfRangeObjectsBlock(packet, i);
                         break;
                     }
                 }
@@ -227,14 +227,15 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.ReadPackedGuid("Object GUID", index, j);
         }
 
-        public static void ReadDestroyObjectsBlock(Packet packet, object index)
+        /// <summary>They are only out of sight and can come back: who is really gone gets a SMSG_DESTROY_OBJECT.</summary>
+        public static void ReadOutOfRangeObjectsBlock(Packet packet, object index)
         {
             var objCount = packet.ReadInt32("Object Count", index);
             for (var j = 0; j < objCount; j++)
             {
                 var partWriter = new StringBuilderProtoPart(packet.Writer);
                 var guid = packet.ReadPackedGuid("Object GUID", index, j);
-                packet.Holder.UpdateObject.Destroyed.Add(new DestroyedObject(){Guid = guid, TextStartOffset = partWriter.StartOffset, TextLength = partWriter.Length, Text = partWriter.Text});
+                packet.Holder.UpdateObject.OutOfRange.Add(new DestroyedObject(){Guid = guid, TextStartOffset = partWriter.StartOffset, TextLength = partWriter.Length, Text = partWriter.Text});
             }
         }
 

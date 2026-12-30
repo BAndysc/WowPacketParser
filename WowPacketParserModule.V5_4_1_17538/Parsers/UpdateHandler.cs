@@ -53,7 +53,7 @@ namespace WowPacketParserModule.V5_4_1_17538.Parsers
                     }
                     case UpdateTypeCataclysm.DestroyObjects:
                     {
-                        CoreParsers.UpdateHandler.ReadDestroyObjectsBlock(packet, i);
+                        CoreParsers.UpdateHandler.ReadOutOfRangeObjectsBlock(packet, i);
                         break;
                     }
                 }
