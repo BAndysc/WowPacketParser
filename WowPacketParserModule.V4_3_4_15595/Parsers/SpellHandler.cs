@@ -30,7 +30,6 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
         {
             var packetSpellData = new PacketSpellData();
             bool isSpellGo = packet.Opcode == Opcodes.GetOpcode(Opcode.SMSG_SPELL_GO, Direction.ServerToClient);
-            WowGuid targetGUID = WowGuid64.Empty;
 
             var casterGUID = packet.ReadPackedGuid("CasterGUID", idx);
             packetSpellData.Caster = packet.ReadPackedGuid("CasterUnit", idx);
@@ -52,8 +51,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                     packetSpellData.MissedTargets.Add(ReadSpellMissStatus(packet, idx, "MissStatus", i));
             }
 
-            TargetFlag targetFlags = TargetFlag.Self;
-            ReadSpellTargetData(packet, ref targetFlags, targetGUID, idx, "Target");
+            var targetFlags = ReadSpellTargetData(packet, packetSpellData, out var targetGUID, idx, "Target");
 
             if (flags.HasAnyFlag(CastFlag.PredictedPower))
                 packet.ReadUInt32("RemainingPower");
@@ -187,12 +185,14 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             return guid;
         }
 
-        public static void ReadSpellTargetData(Packet packet, ref TargetFlag targetFlags, WowGuid targetGUID, params object[] idx)
+        public static TargetFlag ReadSpellTargetData(Packet packet, PacketSpellData packetSpellData, out WowGuid targetGUID, params object[] idx)
         {
-            targetFlags = packet.ReadInt32E<TargetFlag>("Flags", idx);
+            targetGUID = WowGuid64.Empty;
+            var targetFlags = packet.ReadInt32E<TargetFlag>("Flags", idx);
 
             if (targetFlags.HasAnyFlag(TargetFlag.Unit | TargetFlag.CorpseEnemy | TargetFlag.GameObject | TargetFlag.CorpseAlly | TargetFlag.UnitMinipet))
                 targetGUID = packet.ReadPackedGuid("Unit", idx);
+            packetSpellData.TargetUnit = targetGUID;
 
             if (targetFlags.HasAnyFlag(TargetFlag.Item | TargetFlag.TradeItem))
                 packet.ReadPackedGuid("Item", idx);
@@ -201,10 +201,11 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
                 ReadLocation(packet, "SrcLocation");
 
             if (targetFlags.HasAnyFlag(TargetFlag.DestinationLocation))
-                ReadLocation(packet, "DstLocation");
+                packetSpellData.DstLocation = ReadLocation(packet, "DstLocation");
 
             if (targetFlags.HasAnyFlag(TargetFlag.NameString))
                 packet.ReadCString("Name", idx);
+            return targetFlags;
         }
 
         public static Vector3 ReadLocation(Packet packet, params object[] idx)
