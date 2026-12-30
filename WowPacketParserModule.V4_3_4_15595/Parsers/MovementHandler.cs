@@ -4604,6 +4604,8 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             packet.AddValue("Position", pos);
 
             ClientMoved(packet, mover434, pos);
+            if (packet.Holder.UnitMove is { } move)
+                move.Teleported = true;
         }
 
         [Parser(Opcode.SMSG_MOVE_SPLINE_SET_SWIM_BACK_SPEED)]

@@ -617,6 +617,13 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.Holder.Teleport = new() { Position = position, Orientation = orientation, IsOtherMap = true, Map = CurrentMapId };
         }
 
+        /// <summary>The server tells of somebody else.</summary>
+        public static void StoreTeleportOfOther(Packet packet, MovementInfo info)
+        {
+            packet.Holder.UnitMove = info.ToUnitMove();
+            packet.Holder.UnitMove.Teleported = true;
+        }
+
         public static void StoreTeleport(Packet packet, WowGuid mover, Vector3 position, float orientation, WowGuid transport, bool leavesVehicle = false)
         {
             var teleport = packet.Holder.Teleport = new() { Mover = mover, Position = position, Orientation = orientation, LeavesVehicle = leavesVehicle };
@@ -1413,7 +1420,10 @@ namespace WowPacketParser.Parsing.Parsers
             if (packet.Direction == Direction.ClientToServer && guid != null && !guid.IsEmpty() && info != null)
                 packet.Holder.ClientMove = info.ToClientMove(guid);
             else if (packet.Direction == Direction.ServerToClient && guid != null && !guid.IsEmpty() && info != null)
+            {
                 packet.Holder.UnitMove = info.ToUnitMove(guid); // the server tells of somebody else
+                packet.Holder.UnitMove.Teleported = packet.Opcode == Opcodes.GetOpcode(Opcode.MSG_MOVE_TELEPORT, Direction.Bidirectional);
+            }
 
             if (packet.Opcode != Opcodes.GetOpcode(Opcode.MSG_MOVE_KNOCK_BACK, Direction.Bidirectional))
                 return;

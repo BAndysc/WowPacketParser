@@ -808,7 +808,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_MOVE_UPDATE_TELEPORT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleMoveUpdateTeleport(Packet packet)
         {
-            ReadMovementStats(packet, "MovementStats");
+            CoreParsers.MovementHandler.StoreTeleportOfOther(packet, ReadMovementStats(packet, "MovementStats"));
 
             var movementForcesCount = packet.ReadUInt32("MovementForcesCount");
 
