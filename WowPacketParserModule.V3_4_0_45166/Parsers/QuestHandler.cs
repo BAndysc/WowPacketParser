@@ -828,8 +828,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("PortraitGiverModelSceneID");
             packet.ReadInt32("PortraitTurnIn");
 
+            var flags = new int[3];
             for (int i = 0; i < 3; i++)
-                packet.ReadInt32("QuestFlags", i);
+                flags[i] = packet.ReadInt32("QuestFlags", i);
 
             packet.ReadInt32("SuggestedPartyMembers");
             var learnSpellsCount = packet.ReadUInt32("LearnSpellsCount");
@@ -885,7 +886,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadWoWString("PortraitTurnInName", portraitTurnInNameLen);
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
-            packet.SetQuestDetails(questDetails);
+            packet.SetQuestDetails(questDetails, (QuestFlags)flags[0]);
         }
 
         [Parser(Opcode.CMSG_QUEST_GIVER_STATUS_QUERY, ClientVersionBuild.V3_4_4_59817)]
@@ -1445,7 +1446,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
             packet.ReadInt32("PortraitGiverModelSceneID");
             packet.ReadInt32("PortraitTurnIn");
 
-            packet.ReadInt32E<QuestFlags>("Flags");
+            var flags = packet.ReadInt32E<QuestFlags>("Flags");
             packet.ReadInt32E<QuestFlagsEx>("FlagsEx");
             packet.ReadInt32E<QuestFlagsEx2>("FlagsEx2_Unused440"); // Probably uninitialized random values atm
 
@@ -1511,7 +1512,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 ReadConditionalQuestText(packet, id, i, ConditionalTextType.Description, i, "ConditionalDescriptionText");
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
-            packet.SetQuestDetails(questDetails);
+            packet.SetQuestDetails(questDetails, flags);
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_FAILED, ClientVersionBuild.V3_4_4_59817)]

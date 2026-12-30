@@ -87,8 +87,9 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             packet.ReadInt32("PortraitGiverMount");
             packet.ReadInt32("PortraitTurnIn");
 
+            var flags = new int[2];
             for (int i = 0; i < 2; i++)
-                packet.ReadInt32("QuestFlags", i);
+                flags[i] = packet.ReadInt32("QuestFlags", i);
 
             packet.ReadInt32("SuggestedPartyMembers");
             var learnSpellsCount = packet.ReadUInt32("LearnSpellsCount");
@@ -147,7 +148,7 @@ namespace WowPacketParserModule.V8_0_1_27101.Parsers
             packet.ReadWoWString("PortraitTurnInName", portraitTurnInNameLen);
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
-            packet.SetQuestDetails(questDetails);
+            packet.SetQuestDetails(questDetails, (QuestFlags)flags[0]);
         }
 
         [HasSniffData]

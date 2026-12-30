@@ -992,7 +992,7 @@ namespace WowPacketParser.Parsing.Parsers
             }
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
-            packet.SetQuestDetails(questDetails);
+            packet.SetQuestDetails(questDetails, flags);
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_DETAILS, ClientVersionBuild.V5_1_0_16309, ClientVersionBuild.V5_1_0a_16357)]

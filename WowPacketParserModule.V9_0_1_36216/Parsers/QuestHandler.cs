@@ -487,8 +487,9 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
                 packet.ReadInt32("PortraitGiverModelSceneID");
             packet.ReadInt32("PortraitTurnIn");
 
+            var flags = new int[2];
             for (int i = 0; i < 2; i++)
-                packet.ReadInt32("QuestFlags", i);
+                flags[i] = packet.ReadInt32("QuestFlags", i);
 
             packet.ReadInt32("SuggestedPartyMembers");
             var learnSpellsCount = packet.ReadUInt32("LearnSpellsCount");
@@ -543,7 +544,7 @@ namespace WowPacketParserModule.V9_0_1_36216.Parsers
             packet.ReadWoWString("PortraitTurnInName", portraitTurnInNameLen);
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
-            packet.SetQuestDetails(questDetails);
+            packet.SetQuestDetails(questDetails, (QuestFlags)flags[0]);
         }
 
         [Parser(Opcode.CMSG_QUEST_GIVER_CLOSE_QUEST)]

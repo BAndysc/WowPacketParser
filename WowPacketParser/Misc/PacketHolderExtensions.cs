@@ -1,3 +1,4 @@
+using WowPacketParser.Enums;
 using WowPacketParser.Proto;
 using WowPacketParser.Store.Objects;
 
@@ -34,9 +35,9 @@ namespace WowPacketParser.Misc
                     offer.Emotes.Add(new QuestEmote { Emote = emote, Delay = reward.EmoteDelay?[i] ?? 0 });
         }
 
-        public static void SetQuestDetails(this Packet packet, QuestDetails details)
+        public static void SetQuestDetails(this Packet packet, QuestDetails details, QuestFlags flags)
         {
-            var questDetails = packet.Holder.QuestGiverQuestDetails = new PacketQuestGiverQuestDetails { QuestId = details.ID ?? 0, QuestGiver = details.QuestGiver?.ToUniversalGuid() };
+            var questDetails = packet.Holder.QuestGiverQuestDetails = new PacketQuestGiverQuestDetails { QuestId = details.ID ?? 0, QuestGiver = details.QuestGiver?.ToUniversalGuid(), AutoAccept = flags.HasFlag(QuestFlags.AutoAccept) };
             for (int i = 0; details.Emote != null && i < details.Emote.Length; ++i)
                 if (details.Emote[i] is { } emote && emote != 0)
                     questDetails.Emotes.Add(new QuestEmote { Emote = (int)emote, Delay = details.EmoteDelay?[i] ?? 0 });

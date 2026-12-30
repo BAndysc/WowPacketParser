@@ -808,7 +808,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
             packet.ReadInt32("PortraitGiverModelSceneID");
             packet.ReadInt32("PortraitTurnIn");
 
-            packet.ReadInt32E<QuestFlags>("Flags");
+            var flags = packet.ReadInt32E<QuestFlags>("Flags");
             packet.ReadInt32E<QuestFlagsEx>("FlagsEx");
             packet.ReadInt32E<QuestFlagsEx2>("FlagsEx2_Unused550");
             packet.ReadInt32E<QuestFlagsEx3>("FlagsEx3_Unused550");
@@ -876,7 +876,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
                 ReadConditionalQuestText(packet, id, i, ConditionalTextType.Description, i, "ConditionalDescriptionText");
 
             Storage.QuestDetails.Add(questDetails, packet.TimeSpan);
-            packet.SetQuestDetails(questDetails);
+            packet.SetQuestDetails(questDetails, flags);
         }
 
         [Parser(Opcode.SMSG_QUEST_GIVER_QUEST_FAILED)]
