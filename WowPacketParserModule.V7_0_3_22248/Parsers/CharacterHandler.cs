@@ -176,8 +176,9 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         [Parser(Opcode.SMSG_HEALTH_UPDATE)]
         public static void HandleHealthUpdate(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
-            packet.ReadInt64("Health");
+            var update = packet.Holder.HealthUpdate = new();
+            update.Unit = packet.ReadPackedGuid128("Guid").ToUniversalGuid();
+            update.Health = packet.ReadInt64("Health");
         }
 
         [Parser(Opcode.CMSG_ALTER_APPEARANCE)]

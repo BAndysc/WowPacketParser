@@ -1322,14 +1322,16 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_HEALTH_UPDATE)]
         public static void HandleHealthUpdate(Packet packet)
         {
-            packet.ReadPackedGuid("GUID");
-            packet.ReadUInt32("Value");
+            var update = packet.Holder.HealthUpdate = new();
+            update.Unit = packet.ReadPackedGuid("GUID").ToUniversalGuid();
+            update.Health = packet.ReadUInt32("Value");
         }
 
         [Parser(Opcode.SMSG_POWER_UPDATE)]
         public static void HandlePowerUpdate(Packet packet)
         {
-            packet.ReadPackedGuid("GUID");
+            var update = packet.Holder.PowerUpdate = new();
+            update.Unit = packet.ReadPackedGuid("GUID").ToUniversalGuid();
 
             var count = 1;
 
@@ -1338,8 +1340,10 @@ namespace WowPacketParser.Parsing.Parsers
 
             for (var i = 0; i < count; i++)
             {
-                packet.ReadByteE<PowerType>("Power type"); // Actually powertype for class
-                packet.ReadInt32("Value");
+                var power = new PowerAmount();
+                update.Powers.Add(power);
+                power.Type = (int)packet.ReadByteE<PowerType>("Power type"); // Actually powertype for class
+                power.Amount = packet.ReadInt32("Value");
             }
         }
 

@@ -624,8 +624,9 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_HEALTH_UPDATE)]
         public static void HandleHealthUpdate(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
-            packet.ReadInt64("Health");
+            var update = packet.Holder.HealthUpdate = new();
+            update.Unit = packet.ReadPackedGuid128("Guid").ToUniversalGuid();
+            update.Health = packet.ReadInt64("Health");
         }
 
         [Parser(Opcode.SMSG_INSPECT_RESULT)]
@@ -680,20 +681,23 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.SMSG_POWER_UPDATE)]
         public static void HandlePowerUpdate(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
+            var update = packet.Holder.PowerUpdate = new();
+            update.Unit = packet.ReadPackedGuid128("Guid").ToUniversalGuid();
 
             var int32 = packet.ReadInt32("Count");
             for (var i = 0; i < int32; i++)
             {
+                var power = new PowerAmount();
+                update.Powers.Add(power);
                 if (ClientVersion.AddedInVersion(ClientVersionBuild.V4_4_1_57294))
                 {
-                    packet.ReadByteE<PowerType>("PowerType", i);
-                    packet.ReadInt32("Power", i);
+                    power.Type = (int)packet.ReadByteE<PowerType>("PowerType", i);
+                    power.Amount = packet.ReadInt32("Power", i);
                 }
                 else
                 {
-                    packet.ReadInt32("Power", i);
-                    packet.ReadByteE<PowerType>("PowerType", i);
+                    power.Amount = packet.ReadInt32("Power", i);
+                    power.Type = (int)packet.ReadByteE<PowerType>("PowerType", i);
                 }
             }
         }

@@ -151,18 +151,21 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_POWER_UPDATE)]
         public static void HandlePowerUpdate(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
+            var update = packet.Holder.PowerUpdate = new();
+            update.Unit = packet.ReadPackedGuid128("Guid").ToUniversalGuid();
 
             var int32 = packet.ReadInt32("Count");
             for (var i = 0; i < int32; i++)
             {
+                var power = new PowerAmount();
+                update.Powers.Add(power);
                 if (ClientVersion.RemovedInVersion(ClientType.TheWarWithin))
-                    packet.ReadInt32("Power", i);
+                    power.Amount = packet.ReadInt32("Power", i);
 
-                packet.ReadByteE<PowerType>("PowerType", i);
+                power.Type = (int)packet.ReadByteE<PowerType>("PowerType", i);
 
                 if (ClientVersion.AddedInVersion(ClientType.TheWarWithin))
-                    packet.ReadInt32("Power", i);
+                    power.Amount = packet.ReadInt32("Power", i);
             }
         }
 
@@ -487,8 +490,9 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_HEALTH_UPDATE)]
         public static void HandleHealthUpdate(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
-            packet.ReadInt32("Health");
+            var update = packet.Holder.HealthUpdate = new();
+            update.Unit = packet.ReadPackedGuid128("Guid").ToUniversalGuid();
+            update.Health = packet.ReadInt32("Health");
         }
 
         [Parser(Opcode.CMSG_INSPECT)]

@@ -194,6 +194,7 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_DISPLAYID,
         [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_DISPLAY_POWER,
+        [UpdateField(UpdateFieldType.Float)]
         UNIT_FIELD_DISPLAY_SCALE,
         UNIT_FIELD_EFFECTIVE_LEVEL,
         UNIT_FIELD_END,
@@ -210,6 +211,7 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_HEALTH,
         [UpdateField(UpdateFieldType.Float)]
         UNIT_FIELD_HOVERHEIGHT,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_INTERACT_SPELLID,
         [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_LEVEL,
@@ -227,16 +229,27 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_MAXOFFHANDDAMAGE,
         [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER1,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER10,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER11,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER2,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER3,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER4,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER5,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER6,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER7,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER8,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_MAXPOWER9,
         UNIT_FIELD_MAXRANGEDDAMAGE,
         UNIT_FIELD_MINDAMAGE,
@@ -277,17 +290,29 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_POSSTAT2,
         UNIT_FIELD_POSSTAT3,
         UNIT_FIELD_POSSTAT4,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER1,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER10,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER11,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER2,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER3,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER4,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER5,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER6,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER7,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER8,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_POWER9,
         UNIT_FIELD_POWER_COST_MODIFIER,
         UNIT_FIELD_POWER_COST_MULTIPLIER,
@@ -300,6 +325,7 @@ namespace WowPacketParser.Enums
         UNIT_FIELD_POWER_COST_MULTIPLIER7,
         UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER,
         UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER,
+        [UpdateField(UpdateFieldType.Int)]
         UNIT_FIELD_RANGEDATTACKTIME,
         UNIT_FIELD_RANGED_ATTACK_POWER,
         UNIT_FIELD_RANGED_ATTACK_POWER_MODS,
@@ -546,6 +572,7 @@ namespace WowPacketParser.Enums
         PLAYER_FIELD_WEAPON_ATK_SPEED_MULTIPLIERS,
         PLAYER_FIELD_WEAPON_DMG_MULTIPLIERS,
         PLAYER_FIELD_YESTERDAY_CONTRIBUTION,
+        [UpdateField(UpdateFieldType.Uint)]
         PLAYER_FLAGS,
         PLAYER_FLAGS_EX,
         PLAYER_GLYPHS_ENABLED,

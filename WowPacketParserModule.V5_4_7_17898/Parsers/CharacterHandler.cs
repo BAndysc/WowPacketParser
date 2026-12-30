@@ -205,6 +205,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
         [Parser(Opcode.SMSG_POWER_UPDATE)]
         public static void HandlePowerUpdate(Packet packet)
         {
+            var update = packet.Holder.PowerUpdate = new();
             var guid = new byte[8];
 
             guid[3] = packet.ReadBit();
@@ -223,8 +224,10 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
 
             for (var i = 0; i < count; i++)
             {
-                packet.ReadByteE<PowerType>("Power type"); // Actually powertype for class
-                packet.ReadInt32("Value");
+                var power = new PowerAmount();
+                update.Powers.Add(power);
+                power.Type = (int)packet.ReadByteE<PowerType>("Power type"); // Actually powertype for class
+                power.Amount = packet.ReadInt32("Value");
             }
 
             packet.ReadXORByte(guid, 0);
@@ -232,7 +235,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             packet.ReadXORByte(guid, 6);
             packet.ReadXORByte(guid, 2);
 
-            packet.WriteGuid("Guid", guid);
+            update.Unit = packet.WriteGuid("Guid", guid);
         }
 
         [Parser(Opcode.SMSG_LOG_XP_GAIN)]
