@@ -13,8 +13,8 @@ namespace WowPacketParserModule.V2_5_1_38707.Parsers
         public static void ReadSpellCastData(Packet packet, params object[] idx)
         {
             var dbdata = new PacketSpellData();
-            packet.ReadPackedGuid128("CasterGUID", idx);
-            dbdata.Caster = packet.ReadPackedGuid128("CasterUnit", idx);
+            var casterGUID = packet.ReadPackedGuid128("CasterGUID", idx);
+            dbdata.Caster = packet.ReadPackedGuid128("CasterUnit", idx).Or(casterGUID); // (a game object has no unit)
 
             packet.ReadPackedGuid128("CastID", idx);
             dbdata.TriggeredBySpell = packet.ReadPackedGuid128("OriginalCastID", idx).GetEntry();

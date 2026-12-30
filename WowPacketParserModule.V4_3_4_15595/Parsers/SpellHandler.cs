@@ -32,7 +32,7 @@ namespace WowPacketParserModule.V4_3_4_15595.Parsers
             bool isSpellGo = packet.Opcode == Opcodes.GetOpcode(Opcode.SMSG_SPELL_GO, Direction.ServerToClient);
 
             var casterGUID = packet.ReadPackedGuid("CasterGUID", idx);
-            packetSpellData.Caster = packet.ReadPackedGuid("CasterUnit", idx);
+            packetSpellData.Caster = packet.ReadPackedGuid("CasterUnit", idx).Or(casterGUID); // (a game object has no unit)
             packetSpellData.CastId = packet.ReadByte("CastID", idx);
             var spellId = packetSpellData.Spell = (uint)packet.ReadInt32<SpellId>("SpellID", idx);
             CastFlag flags = packet.ReadInt32E<CastFlag>("CastFlags", idx);

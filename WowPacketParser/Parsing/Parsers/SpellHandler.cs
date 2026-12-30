@@ -702,7 +702,7 @@ namespace WowPacketParser.Parsing.Parsers
                 packet.Holder.SpellStart = new PacketSpellStart() {Data = packetSpellData};
 
             var casterGUID = packet.ReadPackedGuid("Caster GUID");
-            packetSpellData.Caster = packet.ReadPackedGuid("Caster Unit GUID");
+            packetSpellData.Caster = packet.ReadPackedGuid("Caster Unit GUID").Or(casterGUID); // (a game object has no unit)
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_0_2_9056))
                 packet.ReadByte("Cast Count");

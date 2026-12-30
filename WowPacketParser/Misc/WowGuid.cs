@@ -117,6 +117,9 @@ namespace WowPacketParser.Misc
             return High == 0 && Low == 0;
         }
 
+        /// <summary>The other one when this one is empty.</summary>
+        public WowGuid Or(WowGuid other) => IsEmpty() ? other : this;
+
         public static implicit operator UniversalGuid(WowGuid guid) => guid.ToUniversalGuid();
 
         public abstract UniversalGuid ToUniversalGuid();
