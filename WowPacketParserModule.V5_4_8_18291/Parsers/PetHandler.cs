@@ -5,6 +5,7 @@ using System.Linq;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V5_4_8_18291.Parsers
 {
@@ -94,6 +95,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
         [Parser(Opcode.SMSG_PET_SPELLS_MESSAGE)]
         public static void HandlePetSpells(Packet packet)
         {
+            var bar = packet.Holder.PetSpells = new();
             var guid = new byte[8];
 
             guid[7] = packet.ReadBit();
@@ -116,6 +118,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
                 var spell8 = packet.ReadByte();
                 var spellId = spell16 + (spell8 << 16);
                 var slot = packet.ReadByte();
+                bar.Buttons.Add(new PetActionButton { Position = (uint)i, Kind = slot, Spell = (uint)spellId });
 
                 if (spellId <= 4)
                     packet.AddValue("Action", spellId, i);
@@ -155,7 +158,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
             packet.ReadXORByte(guid, 5);
             packet.ReadInt32("Int20");
 
-            packet.WriteGuid("Guid", guid);
+            bar.Pet = packet.WriteGuid("Guid", guid);
         }
 
         [Parser(Opcode.CMSG_PET_ACTION)]

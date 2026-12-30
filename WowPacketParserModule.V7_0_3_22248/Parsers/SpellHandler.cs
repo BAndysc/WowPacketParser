@@ -502,6 +502,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandleSpellCooldown(Packet packet)
         {
             var guid = packet.ReadPackedGuid128("Caster");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Unit = guid };
             packet.ReadByte("Flags");
 
             var count = packet.ReadInt32("SpellCooldownsCount");
@@ -511,6 +512,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
                 var time = packet.ReadInt32("ForcedCooldown", i);
                 packet.ReadSingle("ModRate", i);
                 WowPacketParser.Parsing.Parsers.SpellHandler.FillSpellListCooldown((uint)spellId, time, guid.GetEntry());
+                cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)spellId, Duration = (uint)time });
             }
         }
 

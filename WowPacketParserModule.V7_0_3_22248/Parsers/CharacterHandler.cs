@@ -3,6 +3,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V7_0_3_22248.Parsers
 {
@@ -160,7 +161,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         [Parser(Opcode.SMSG_LEVEL_UP_INFO)]
         public static void HandleLevelUpInfo(Packet packet)
         {
-            packet.ReadInt32("Level");
+            packet.Holder.LevelUp = new() { Level = (uint)packet.ReadInt32("Level") };
             packet.ReadInt32("HealthDelta");
 
             for (var i = 0; i < 6; i++)

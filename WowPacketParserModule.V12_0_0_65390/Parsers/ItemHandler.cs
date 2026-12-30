@@ -1,6 +1,7 @@
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V12_0_0_65390.Parsers
 {
@@ -26,14 +27,15 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
         [Parser(Opcode.SMSG_ITEM_PUSH_RESULT, ClientVersionBuild.V12_1_0_69214)]
         public static void HandleItemPushResult(Packet packet)
         {
-            packet.ReadPackedGuid128("PlayerGUID");
+            var pushed = packet.Holder.ItemPushResult = new();
+            pushed.Player = packet.ReadPackedGuid128("PlayerGUID");
 
             packet.ReadByte("Slot");
             packet.ReadInt32("SlotInBag");
-            Substructures.ItemHandler.ReadItemInstance(packet);
+            pushed.Item = Substructures.ItemHandler.ReadItemInstance(packet).ItemID;
             packet.ReadUInt32("QuestLogItemID");
-            packet.ReadUInt32("Quantity");
-            packet.ReadUInt32("QuantityInInventory");
+            pushed.Count = packet.ReadUInt32("Quantity");
+            pushed.InInventory = packet.ReadUInt32("QuantityInInventory");
             packet.ReadUInt32("QuantityInQuestLog");
 
             packet.ReadInt32("DungeonEncounterID");
@@ -51,7 +53,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
 
             packet.ResetBitReader();
             packet.ReadBit("Pushed");
-            packet.ReadBit("Created");
+            pushed.Created = packet.ReadBit("Created");
             packet.ReadBit("FakeQuestItem");
             packet.ReadBits("ChatNotifyType", 3);
             packet.ReadBit("IsBonusRoll");

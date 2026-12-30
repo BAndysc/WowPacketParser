@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Store;
+using WowPacketParser.Proto;
 
 namespace WowPacketParser.Parsing.Parsers
 {
@@ -21,6 +23,7 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandlePetSpells(Packet packet)
         {
             WowGuid guid = packet.ReadGuid("GUID");
+            var bar = packet.Holder.PetSpells = new() { Pet = guid };
             // Equal to "Clear spells" pre cataclysm
             if (guid.IsEmpty())
                 return;
@@ -46,6 +49,7 @@ namespace WowPacketParser.Parsing.Parsers
                 byte spell8 = packet.ReadByte();
                 int spellId = spell16 + (spell8 << 16);
                 byte slot = packet.ReadByte("Slot", i);
+                bar.Buttons.Add(new PetActionButton { Position = (uint)i, Kind = slot, Spell = (uint)spellId });
 
                 if (spellId <= 4)
                     packet.AddValue("Action", spellId, i);
@@ -74,14 +78,16 @@ namespace WowPacketParser.Parsing.Parsers
             byte cdCount = packet.ReadByte("Cooldown count");
             for (int i = 0; i < cdCount; i++)
             {
+                var cooldown = new SpellCooldownEntry();
                 if (ClientVersion.AddedInVersion(ClientVersionBuild.V3_1_0_9767))
-                    packet.ReadUInt32<SpellId>("Spell", i);
+                    cooldown.Spell = (uint)packet.ReadUInt32<SpellId>("Spell", i);
                 else
-                    packet.ReadUInt16<SpellId>("Spell", i);
+                    cooldown.Spell = (uint)packet.ReadUInt16<SpellId>("Spell", i);
 
                 packet.ReadUInt16("Category", i);
-                packet.ReadUInt32("Cooldown", i);
-                packet.ReadUInt32("Category Cooldown", i);
+                cooldown.Duration = packet.ReadUInt32("Cooldown", i);
+                cooldown.Duration = Math.Max(cooldown.Duration, packet.ReadUInt32("Category Cooldown", i));
+                bar.Cooldowns.Add(cooldown);
             }
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V5_1_0_16309))

@@ -451,15 +451,16 @@ namespace WowPacketParserModule.V11_0_0_55666.Parsers
             addCredit.Count = packet.ReadUInt16("Count");
             addCredit.RequiredCount = packet.ReadUInt16("Required");
 
-            packet.ReadUInt32("ObjectiveType");
+            addCredit.ObjectiveType = packet.ReadUInt32("ObjectiveType");
         }
 
         [Parser(Opcode.SMSG_QUEST_UPDATE_ADD_CREDIT_SIMPLE, ClientVersionBuild.V11_2_5_63506)]
         public static void HandleQuestUpdateAddCreditSimple(Packet packet)
         {
-            packet.ReadInt32<QuestId>("QuestID");
-            packet.ReadInt32("ObjectID");
-            packet.ReadUInt32("ObjectiveType");
+            var credit = packet.Holder.QuestAddKillCredit = new();
+            credit.QuestId = (uint)packet.ReadInt32<QuestId>("QuestID");
+            credit.KillCredit = (uint)packet.ReadInt32("ObjectID");
+            credit.ObjectiveType = packet.ReadUInt32("ObjectiveType");
         }
     }
 }

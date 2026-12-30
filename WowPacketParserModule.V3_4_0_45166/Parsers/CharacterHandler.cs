@@ -4,6 +4,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V3_4_0_45166.Parsers
 {
@@ -462,7 +463,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_LEVEL_UP_INFO, ClientVersionBuild.V3_4_0_44832, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleLevelUpInfo(Packet packet)
         {
-            packet.ReadInt32("Level");
+            packet.Holder.LevelUp = new() { Level = (uint)packet.ReadInt32("Level") };
             packet.ReadInt32("HealthDelta");
 
             for (var i = 0; i < 7; i++)
@@ -518,7 +519,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_LEVEL_UP_INFO, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleLevelUpInfo344(Packet packet)
         {
-            packet.ReadInt32("Level");
+            packet.Holder.LevelUp = new() { Level = (uint)packet.ReadInt32("Level") };
             packet.ReadInt32("HealthDelta");
 
             for (var i = 0; i < 10; i++)
@@ -677,8 +678,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_LOG_XP_GAIN, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleLogXPGain(Packet packet)
         {
-            packet.ReadPackedGuid128("Victim");
-            packet.ReadInt32("Original");
+            var gain = packet.Holder.ExperienceGain = new();
+            gain.Victim = packet.ReadPackedGuid128("Victim");
+            gain.Amount = (uint)packet.ReadInt32("Original");
             packet.ReadByte("Reason");
             packet.ReadInt32("Amount");
             packet.ReadSingle("GroupBonus");

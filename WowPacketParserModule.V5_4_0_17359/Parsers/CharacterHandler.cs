@@ -4,6 +4,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V5_4_0_17359.Parsers
 {
@@ -136,7 +137,7 @@ namespace WowPacketParserModule.V5_4_0_17359.Parsers
 
             packet.ReadInt32("Talent Level"); // 0 - No Talent gain / 1 - Talent Point gain
 
-            packet.ReadInt32("Level");
+            packet.Holder.LevelUp = new() { Level = (uint)packet.ReadInt32("Level") };
 
             for (var i = 0; i < 5; i++)
                 packet.ReadInt32("Power", (PowerType) i);

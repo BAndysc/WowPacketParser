@@ -147,7 +147,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
         {
             var guid = packet.StartBitStream(7, 6, 5, 4, 3, 2, 1, 0);
             packet.ParseBitStream(guid, 0, 7, 3, 5, 1, 4, 6, 2);
-            packet.WriteGuid("Guid", guid);
+            packet.Holder.ClientSetSelection = new() { Target = packet.WriteGuid("Guid", guid) };
         }
 
         [Parser(Opcode.CMSG_WHO)]

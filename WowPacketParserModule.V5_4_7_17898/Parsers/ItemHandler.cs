@@ -1,6 +1,7 @@
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V5_4_7_17898.Parsers
 {
@@ -141,11 +142,12 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
         [Parser(Opcode.SMSG_ITEM_PUSH_RESULT)]
         public static void HandleItemPushResult(Packet packet)
         {
+            var pushed = packet.Holder.ItemPushResult = new();
             var playerGUID = new byte[8];
             var guid2 = new byte[8];
 
             packet.ReadBit("Result in Combatlog");
-            packet.ReadBit("Created");
+            pushed.Created = packet.ReadBit("Created");
             playerGUID[2] = packet.ReadBit();
             playerGUID[0] = packet.ReadBit();
             playerGUID[4] = packet.ReadBit();
@@ -169,7 +171,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             packet.ReadInt32("Suffix Factor");
             packet.ReadXORByte(playerGUID, 1);
             packet.ReadInt32("Int14");
-            packet.ReadUInt32("Count");
+            pushed.Count = packet.ReadUInt32("Count");
             packet.ReadInt32("Int54");
             packet.ReadInt32("Random Property ID");
             packet.ReadXORByte(playerGUID, 3);
@@ -181,19 +183,19 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             packet.ReadXORByte(guid2, 1);
             packet.ReadXORByte(playerGUID, 7);
             packet.ReadByte("Slot");
-            packet.ReadUInt32<ItemId>("Entry");
+            pushed.Item = (int)packet.ReadUInt32<ItemId>("Entry");
             packet.ReadInt32("Int40");
             packet.ReadXORByte(playerGUID, 0);
             packet.ReadXORByte(playerGUID, 4);
             packet.ReadXORByte(guid2, 5);
             packet.ReadXORByte(guid2, 2);
-            packet.ReadUInt32("Count of Items in inventory");
+            pushed.InInventory = packet.ReadUInt32("Count of Items in inventory");
             packet.ReadInt32("Item Slot");
             packet.ReadXORByte(playerGUID, 6);
             packet.ReadXORByte(guid2, 3);
             packet.ReadXORByte(guid2, 4);
 
-            packet.WriteGuid("Player GUID", playerGUID);
+            pushed.Player = packet.WriteGuid("Player GUID", playerGUID);
             packet.WriteGuid("Guid2", guid2);
         }
 

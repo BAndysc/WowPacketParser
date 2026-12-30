@@ -914,7 +914,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_SET_SELECTION, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSetSelection(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
+            packet.Holder.ClientSetSelection = new() { Target = packet.ReadPackedGuid128("Guid") };
         }
 
         [Parser(Opcode.SMSG_CUSTOM_LOAD_SCREEN, ClientVersionBuild.V3_4_4_59817)]

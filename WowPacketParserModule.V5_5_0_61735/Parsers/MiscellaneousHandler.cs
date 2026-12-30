@@ -1020,7 +1020,7 @@ namespace WowPacketParserModule.V5_5_0_61735.Parsers
         [Parser(Opcode.CMSG_SET_SELECTION)]
         public static void HandleSetSelection(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
+            packet.Holder.ClientSetSelection = new() { Target = packet.ReadPackedGuid128("Guid") };
         }
 
         [HasSniffData]

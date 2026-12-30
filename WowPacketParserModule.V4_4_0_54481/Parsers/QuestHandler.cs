@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
@@ -344,6 +345,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
 
             var id = packet.ReadEntry("Quest ID");
 
+            var objectives = new List<QuestObjective>();
             QuestTemplate quest = new QuestTemplate
             {
                 ID = (uint)id.Key
@@ -577,6 +579,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
                 }
 
                 Storage.QuestObjectives.Add((uint)questInfoObjective.ID, questInfoObjective, packet.TimeSpan);
+                objectives.Add(questInfoObjective);
             }
 
             quest.LogTitle = packet.ReadWoWString("LogTitle", logTitleLen);
@@ -623,7 +626,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             }
 
             if (!string.IsNullOrEmpty(quest.LogTitle))
-                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
+                packet.Holder.QueryQuestResponse = StructuredQuest.From(quest, objectives);
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 
@@ -1229,15 +1232,16 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
             addCredit.Count = packet.ReadUInt16("Count");
             addCredit.RequiredCount = packet.ReadUInt16("Required");
 
-            packet.ReadByte("ObjectiveType");
+            addCredit.ObjectiveType = packet.ReadByte("ObjectiveType");
         }
 
         [Parser(Opcode.SMSG_QUEST_UPDATE_ADD_CREDIT_SIMPLE)]
         public static void HandleQuestUpdateAddCreditSimple(Packet packet)
         {
-            packet.ReadInt32<QuestId>("QuestID");
-            packet.ReadInt32("ObjectID");
-            packet.ReadByte("ObjectiveType");
+            var credit = packet.Holder.QuestAddKillCredit = new();
+            credit.QuestId = (uint)packet.ReadInt32<QuestId>("QuestID");
+            credit.KillCredit = (uint)packet.ReadInt32("ObjectID");
+            credit.ObjectiveType = packet.ReadByte("ObjectiveType");
         }
 
         [Parser(Opcode.SMSG_QUEST_UPDATE_ADD_PVP_CREDIT)]

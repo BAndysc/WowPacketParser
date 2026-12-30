@@ -4,6 +4,7 @@ using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V5_4_7_17898.Parsers
 {
@@ -237,6 +238,7 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
         [Parser(Opcode.SMSG_LOG_XP_GAIN)]
         public static void HandleLogXPGain(Packet packet)
         {
+            var gain = packet.Holder.ExperienceGain = new();
             var guid = new byte[8];
 
             var hasBaseXP = !packet.ReadBit();
@@ -266,11 +268,11 @@ namespace WowPacketParserModule.V5_4_7_17898.Parsers
             if (hasBaseXP)
                 packet.ReadUInt32("Base XP");
 
-            packet.ReadUInt32("Total XP");
+            gain.Amount = packet.ReadUInt32("Total XP");
             packet.ReadXORByte(guid, 0);
             packet.ReadByte("XP type");
 
-            packet.WriteGuid("Guid", guid);
+            gain.Victim = packet.WriteGuid("Guid", guid);
         }
 
         [Parser(Opcode.SMSG_PLAYER_VEHICLE_DATA)]

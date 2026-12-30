@@ -842,8 +842,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_COOLDOWN_EVENT, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleCooldownEvent(Packet packet)
         {
-            packet.ReadInt32<SpellId>("SpellID");
-            packet.ReadBit("IsPet");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Kind = SpellCooldownKind.CooldownBegins };
+            cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)packet.ReadInt32<SpellId>("SpellID") });
+            cooldowns.OfPet = packet.ReadBit("IsPet");
         }
 
         [Parser(Opcode.SMSG_RESYNC_RUNES, ClientVersionBuild.V3_4_4_59817)]
@@ -884,19 +885,21 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_CLEAR_COOLDOWN, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleClearCooldown(Packet packet)
         {
-            packet.ReadUInt32<SpellId>("SpellID");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Kind = SpellCooldownKind.CooldownCleared };
+            cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)packet.ReadUInt32<SpellId>("SpellID") });
             packet.ReadBit("ClearOnHold");
-            packet.ReadBit("IsPet");
+            cooldowns.OfPet = packet.ReadBit("IsPet");
         }
 
         [Parser(Opcode.SMSG_CLEAR_COOLDOWNS, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleClearCooldowns(Packet packet)
         {
+            var cooldowns = packet.Holder.SpellCooldown = new() { Kind = SpellCooldownKind.CooldownCleared };
             var count = packet.ReadInt32("SpellCount");
             for (int i = 0; i < count; i++)
-                packet.ReadUInt32<SpellId>("SpellID", i);
+                cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)packet.ReadUInt32<SpellId>("SpellID", i) });
 
-            packet.ReadBit("IsPet");
+            cooldowns.OfPet = packet.ReadBit("IsPet");
         }
 
         [Parser(Opcode.SMSG_CLEAR_SPELL_CHARGES, ClientVersionBuild.V3_4_4_59817)]
@@ -1112,6 +1115,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         public static void HandleSpellCooldown(Packet packet)
         {
             var guid = packet.ReadPackedGuid128("Caster");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Unit = guid };
             packet.ReadByte("Flags");
 
             var count = packet.ReadInt32("SpellCooldownsCount");
@@ -1121,6 +1125,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
                 var time = packet.ReadInt32("ForcedCooldown", i);
                 packet.ReadSingle("ModRate", i);
                 WowPacketParser.Parsing.Parsers.SpellHandler.FillSpellListCooldown((uint)spellId, time, guid.GetEntry());
+                cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)spellId, Duration = (uint)time });
             }
         }
 
@@ -1385,6 +1390,7 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.SMSG_PET_CLEAR_SPELLS)]
         public static void HandleSpellNull(Packet packet)
         {
+            packet.Holder.PetSpells = new();
         }
     }
 }

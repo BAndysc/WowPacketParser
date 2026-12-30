@@ -266,8 +266,9 @@ namespace WowPacketParserModule.V3_4_0_45166.Parsers
         [Parser(Opcode.CMSG_SEND_TEXT_EMOTE, ClientVersionBuild.V3_4_4_59817)]
         public static void HandleSendTextEmote(Packet packet)
         {
-            packet.ReadPackedGuid128("Target");
-            packet.ReadInt32E<EmoteTextType>("EmoteID");
+            var emote = packet.Holder.ClientTextEmote = new();
+            emote.Target = packet.ReadPackedGuid128("Target");
+            emote.TextEmote = (int)packet.ReadInt32E<EmoteTextType>("EmoteID");
             packet.ReadInt32("SoundIndex");
             var count = packet.ReadUInt32("SpellVisualKitCount");
             packet.ReadInt32("SequenceVariation");

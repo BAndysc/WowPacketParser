@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
@@ -5,6 +6,7 @@ using WowPacketParser.Parsing;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
 using CoreParsers = WowPacketParser.Parsing.Parsers;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V7_0_3_22248.Parsers
 {
@@ -22,13 +24,14 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
             packet.AddValue("Flag", flag, idx);
         }
 
-        public static void ReadPetSpellCooldownData(Packet packet, params object[] idx)
+        public static SpellCooldownEntry ReadPetSpellCooldownData(Packet packet, params object[] idx)
         {
-            packet.ReadInt32("SpellID", idx);
-            packet.ReadInt32("Duration", idx);
-            packet.ReadInt32("CategoryDuration", idx);
+            var cooldown = new SpellCooldownEntry { Spell = (uint)packet.ReadInt32("SpellID", idx) };
+            cooldown.Duration = (uint)packet.ReadInt32("Duration", idx);
+            cooldown.Duration = Math.Max(cooldown.Duration, (uint)packet.ReadInt32("CategoryDuration", idx));
             packet.ReadSingle("ModRate", idx);
             packet.ReadInt16("Category", idx);
+            return cooldown;
         }
 
         public static void ReadPetSpellHistoryData(Packet packet, params object[] idx)
@@ -43,6 +46,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
         public static void HandlePetSpells(Packet packet)
         {
             var petGuid = packet.ReadPackedGuid128("PetGUID");
+            var bar = packet.Holder.PetSpells = new() { Pet = petGuid };
             packet.ReadInt16("CreatureFamily");
             packet.ReadInt16("Specialization");
             packet.ReadInt32("TimeLimit");
@@ -53,6 +57,7 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
             for (var i = 0; i < maxCreatureSpells; i++) // Read pet / vehicle spell ids
             {
                 var (slot, spellId) = V6_0_2_19033.Parsers.PetHandler.ReadPetAction(packet, "ActionButtons", i);
+                bar.Buttons.Add(new PetActionButton { Position = (uint)i, Kind = slot, Spell = spellId });
 
                 if (spellId == 0)
                     continue;
@@ -99,9 +104,9 @@ namespace WowPacketParserModule.V7_0_3_22248.Parsers
             for (int i = 0; i < cooldownsCount; i++)
             {
                 if (ClientVersion.AddedInVersion(ClientVersionBuild.V7_1_0_22900))
-                    ReadPetSpellCooldownData(packet, i, "PetSpellCooldown");
+                    bar.Cooldowns.Add(ReadPetSpellCooldownData(packet, i, "PetSpellCooldown"));
                 else
-                    V6_0_2_19033.Parsers.PetHandler.ReadPetSpellCooldownData(packet, i, "PetSpellCooldown");
+                    bar.Cooldowns.Add(V6_0_2_19033.Parsers.PetHandler.ReadPetSpellCooldownData(packet, i, "PetSpellCooldown"));
             }
 
             for (int i = 0; i < spellHistoryCount; i++)

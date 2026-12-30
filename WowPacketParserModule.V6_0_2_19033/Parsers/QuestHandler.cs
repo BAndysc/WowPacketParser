@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
@@ -190,6 +191,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
 
             var id = packet.ReadEntry("Quest ID");
 
+            var objectives = new List<QuestObjective>();
             QuestTemplate quest = new QuestTemplate
             {
                 ID = (uint)id.Key
@@ -334,6 +336,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
                 }
 
                 Storage.QuestObjectives.Add((uint)questInfoObjective.ID, questInfoObjective, packet.TimeSpan);
+                objectives.Add(questInfoObjective);
             }
 
             packet.ResetBitReader();
@@ -386,7 +389,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             }
 
             if (!string.IsNullOrEmpty(quest.LogTitle))
-                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
+                packet.Holder.QueryQuestResponse = StructuredQuest.From(quest, objectives);
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 
@@ -618,7 +621,7 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
             addCredit.Count = packet.ReadUInt16("Count");
             addCredit.RequiredCount = packet.ReadUInt16("Required");
 
-            packet.ReadByte("ObjectiveType");
+            addCredit.ObjectiveType = packet.ReadByte("ObjectiveType");
         }
 
         [Parser(Opcode.SMSG_CLEAR_QUEST_COMPLETED_BITS)]
@@ -772,9 +775,10 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.SMSG_QUEST_UPDATE_ADD_CREDIT_SIMPLE)]
         public static void HandleQuestUpdateAddCreditSimple(Packet packet)
         {
-            packet.ReadInt32<QuestId>("QuestID");
-            packet.ReadInt32("ObjectID");
-            packet.ReadByte("ObjectiveType");
+            var credit = packet.Holder.QuestAddKillCredit = new();
+            credit.QuestId = (uint)packet.ReadInt32<QuestId>("QuestID");
+            credit.KillCredit = (uint)packet.ReadInt32("ObjectID");
+            credit.ObjectiveType = packet.ReadByte("ObjectiveType");
         }
 
         [Parser(Opcode.CMSG_QUEST_GIVER_HELLO)]

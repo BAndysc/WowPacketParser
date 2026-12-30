@@ -1,6 +1,7 @@
 using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V5_4_8_18291.Parsers
 {
@@ -76,6 +77,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
         [Parser(Opcode.SMSG_LOG_XP_GAIN)]
         public static void HandleLogXPGain(Packet packet)
         {
+            var gain = packet.Holder.ExperienceGain = new();
             var guid = new byte[8];
             var hasBaseXP = !packet.ReadBit();
             guid[1] = packet.ReadBit();
@@ -101,7 +103,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
             packet.ReadXORByte(guid, 3);
             packet.ReadXORByte(guid, 6);
 
-            packet.ReadUInt32("Total XP");
+            gain.Amount = packet.ReadUInt32("Total XP");
 
             if (hasBaseXP)
                 packet.ReadUInt32("Base XP");
@@ -109,7 +111,7 @@ namespace WowPacketParserModule.V5_4_8_18291.Parsers
             packet.ReadXORByte(guid, 0);
             packet.ReadXORByte(guid, 5);
 
-            packet.WriteGuid("Guid", guid);
+            gain.Victim = packet.WriteGuid("Guid", guid);
         }
     }
 }

@@ -4,6 +4,7 @@ using WowPacketParser.Enums.Version;
 using WowPacketParser.Misc;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParser.Parsing.Parsers
 {
@@ -1053,8 +1054,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LOG_XP_GAIN)]
         public static void HandleLogXPGain(Packet packet)
         {
-            packet.ReadGuid("VictimGUID");
-            packet.ReadUInt32("Original");
+            var gain = packet.Holder.ExperienceGain = new();
+            gain.Victim = packet.ReadGuid("VictimGUID");
+            gain.Amount = (uint)packet.ReadUInt32("Original");
             var type = packet.ReadByteE<PlayerLogXPReason>("Reason");
 
             if (type == PlayerLogXPReason.Kill)
@@ -1297,7 +1299,7 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_LEVEL_UP_INFO)]
         public static void HandleLevelUp(Packet packet)
         {
-            packet.ReadInt32("Level");
+            packet.Holder.LevelUp = new() { Level = (uint)packet.ReadInt32("Level") };
             packet.ReadInt32("Health");
 
             var powerCount = 5;

@@ -69,8 +69,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_COOLDOWN_EVENT)]
         public static void HandleCooldownEvent(Packet packet)
         {
-            packet.ReadInt32<SpellId>("Spell ID");
-            packet.ReadGuid("GUID");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Kind = SpellCooldownKind.CooldownBegins };
+            cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)packet.ReadInt32<SpellId>("Spell ID") });
+            cooldowns.Unit = packet.ReadGuid("GUID");
         }
 
         [Parser(Opcode.SMSG_NOTIFY_DEST_LOC_SPELL_CAST)]
@@ -1195,13 +1196,15 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_CLEAR_COOLDOWN)]
         public static void HandleClearCooldown(Packet packet)
         {
-            packet.ReadUInt32<SpellId>("Spell ID");
-            packet.ReadGuid("GUID");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Kind = SpellCooldownKind.CooldownCleared };
+            cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)packet.ReadUInt32<SpellId>("Spell ID") });
+            cooldowns.Unit = packet.ReadGuid("GUID");
         }
 
         [Parser(Opcode.SMSG_CLEAR_COOLDOWNS)] // 4.3.4
         public static void HandleClearCooldowns(Packet packet)
         {
+            var cooldowns = packet.Holder.SpellCooldown = new() { Kind = SpellCooldownKind.CooldownCleared };
             var guid = new byte[8];
             guid[1] = packet.ReadBit();
             guid[3] = packet.ReadBit();
@@ -1220,12 +1223,12 @@ namespace WowPacketParser.Parsing.Parsers
             packet.ReadXORByte(guid, 1);
             packet.ReadXORByte(guid, 3);
             for (var i = 0; i < count; i++)
-                packet.ReadUInt32<SpellId>("Spell ID", i);
+                cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)packet.ReadUInt32<SpellId>("Spell ID", i) });
 
             packet.ReadXORByte(guid, 0);
             packet.ReadXORByte(guid, 6);
 
-            packet.WriteGuid("Guid", guid);
+            cooldowns.Unit = packet.WriteGuid("Guid", guid);
         }
 
         public static void FillSpellListCooldown(uint spellId, int time, uint entry)
@@ -1256,12 +1259,14 @@ namespace WowPacketParser.Parsing.Parsers
         public static void HandleSpellCooldown(Packet packet)
         {
             var guid = packet.ReadGuid("GUID");
+            var cooldowns = packet.Holder.SpellCooldown = new() { Unit = guid };
             packet.ReadByte("Unk mask");
             while (packet.CanRead())
             {
                 var spellId = packet.ReadUInt32<SpellId>("Spell ID");
                 var time = packet.ReadInt32("Time");
                 FillSpellListCooldown(spellId, time, guid.GetEntry());
+                cooldowns.Cooldowns.Add(new SpellCooldownEntry { Spell = (uint)spellId, Duration = (uint)time });
             }
         }
 

@@ -25,7 +25,7 @@ namespace WowPacketParserModule.V5_3_0_16981.Parsers
         {
             var guid = packet.StartBitStream(3, 5, 6, 4, 2, 7, 0, 1);
             packet.ParseBitStream(guid, 7, 6, 4, 0, 3, 1, 2, 5);
-            packet.WriteGuid("Guid", guid);
+            packet.Holder.ClientSetSelection = new() { Target = packet.WriteGuid("Guid", guid) };
         }
 
         [Parser(Opcode.SMSG_REALM_SPLIT)]

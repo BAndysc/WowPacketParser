@@ -53,9 +53,10 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.CMSG_SEND_TEXT_EMOTE)]
         public static void HandleTextEmote(Packet packet)
         {
-            packet.ReadInt32E<EmoteTextType>("Text Emote ID");
+            var emote = packet.Holder.ClientTextEmote = new();
+            emote.TextEmote = (int)packet.ReadInt32E<EmoteTextType>("Text Emote ID");
             packet.ReadInt32E<EmoteType>("Emote ID");
-            packet.ReadGuid("GUID");
+            emote.Target = packet.ReadGuid("GUID");
         }
 
         [Parser(Opcode.SMSG_TEXT_EMOTE)]

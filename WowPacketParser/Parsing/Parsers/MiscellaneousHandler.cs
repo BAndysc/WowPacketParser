@@ -161,7 +161,9 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.CMSG_EJECT_PASSENGER)]
         public static void HandleReadGuid(Packet packet)
         {
-            packet.ReadGuid("GUID");
+            var guid = packet.ReadGuid("GUID");
+            if (packet.Opcode == Opcodes.GetOpcode(Opcode.CMSG_SET_SELECTION, Direction.ClientToServer))
+                packet.Holder.ClientSetSelection = new() { Target = guid };
         }
 
         [Parser(Opcode.CMSG_SET_SELECTION, ClientVersionBuild.V5_1_0_16309)]
@@ -169,7 +171,7 @@ namespace WowPacketParser.Parsing.Parsers
         {
             var guid = packet.StartBitStream(0, 1, 2, 4, 7, 3, 6, 5);
             packet.ParseBitStream(guid, 4, 1, 5, 2, 6, 7, 0, 3);
-            packet.WriteGuid("Guid", guid);
+            packet.Holder.ClientSetSelection = new() { Target = packet.WriteGuid("Guid", guid) };
         }
 
         [Parser(Opcode.CMSG_GRANT_LEVEL)]

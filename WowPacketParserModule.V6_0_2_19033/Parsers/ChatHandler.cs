@@ -163,17 +163,19 @@ namespace WowPacketParserModule.V6_0_2_19033.Parsers
         [Parser(Opcode.CMSG_SEND_TEXT_EMOTE, ClientVersionBuild.V6_0_2_19033, ClientVersionBuild.V6_0_3_19103)]
         public static void HandleTextEmote602(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
+            var emote = packet.Holder.ClientTextEmote = new();
+            emote.Target = packet.ReadPackedGuid128("Guid");
 
             packet.ReadInt32E<EmoteType>("Emote ID");
-            packet.ReadInt32E<EmoteTextType>("Text Emote ID");
+            emote.TextEmote = (int)packet.ReadInt32E<EmoteTextType>("Text Emote ID");
         }
 
         [Parser(Opcode.CMSG_SEND_TEXT_EMOTE, ClientVersionBuild.V6_0_3_19103)]
         public static void HandleTextEmote603(Packet packet)
         {
-            packet.ReadPackedGuid128("Target");
-            packet.ReadInt32E<EmoteTextType>("EmoteID");
+            var emote = packet.Holder.ClientTextEmote = new();
+            emote.Target = packet.ReadPackedGuid128("Target");
+            emote.TextEmote = (int)packet.ReadInt32E<EmoteTextType>("EmoteID");
             packet.ReadInt32("SoundIndex");
         }
 

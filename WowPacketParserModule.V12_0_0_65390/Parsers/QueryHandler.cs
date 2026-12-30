@@ -1,4 +1,5 @@
-﻿using WowPacketParser.Enums;
+﻿using System.Collections.Generic;
+using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store;
@@ -21,6 +22,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
 
             var id = packet.ReadEntry("Quest ID");
 
+            var objectives = new List<QuestObjective>();
             var quest = new QuestTemplate
             {
                 ID = (uint)id.Key
@@ -208,6 +210,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
                 }
 
                 Storage.QuestObjectives.Add((uint)questInfoObjective.ID, questInfoObjective, packet.TimeSpan);
+                objectives.Add(questInfoObjective);
             }
 
             for (var i = 0; i < treasurePickerCount; ++i)
@@ -310,7 +313,7 @@ namespace WowPacketParserModule.V12_0_0_65390.Parsers
             }
 
             if (!string.IsNullOrEmpty(quest.LogTitle))
-                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
+                packet.Holder.QueryQuestResponse = StructuredQuest.From(quest, objectives);
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
     }

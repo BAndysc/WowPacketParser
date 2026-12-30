@@ -2,6 +2,7 @@
 using WowPacketParser.Misc;
 using WowPacketParser.Parsing;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParserModule.V10_0_0_46181.Parsers
 {
@@ -16,15 +17,16 @@ namespace WowPacketParserModule.V10_0_0_46181.Parsers
         [Parser(Opcode.SMSG_ITEM_PUSH_RESULT)]
         public static void HandleItemPushResult(Packet packet)
         {
-            packet.ReadPackedGuid128("PlayerGUID");
+            var pushed = packet.Holder.ItemPushResult = new();
+            pushed.Player = packet.ReadPackedGuid128("PlayerGUID");
 
             packet.ReadByte("Slot");
 
             packet.ReadInt32("SlotInBag");
 
             packet.ReadUInt32("QuestLogItemID");
-            packet.ReadUInt32("Quantity");
-            packet.ReadUInt32("QuantityInInventory");
+            pushed.Count = packet.ReadUInt32("Quantity");
+            pushed.InInventory = packet.ReadUInt32("QuantityInInventory");
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V11_0_0_55666))
                 packet.ReadUInt32("QuantityInQuestLog");
 
@@ -45,7 +47,7 @@ namespace WowPacketParserModule.V10_0_0_46181.Parsers
                 ReadUIEventToast(packet, "UiEventToast", i);
 
             packet.ReadBit("Pushed");
-            packet.ReadBit("Created");
+            pushed.Created = packet.ReadBit("Created");
 
             if (ClientVersion.AddedInVersion(ClientVersionBuild.V10_1_7_51187))
                 packet.ReadBit("FakeQuestItem");
@@ -57,7 +59,7 @@ namespace WowPacketParserModule.V10_0_0_46181.Parsers
             var hasFirstCraftOperationID = packet.ReadBit();
             packet.ResetBitReader();
 
-            Substructures.ItemHandler.ReadItemInstance(packet);
+            pushed.Item = Substructures.ItemHandler.ReadItemInstance(packet).ItemID;
 
             if (hasFirstCraftOperationID)
                 packet.ReadUInt32("FirstCraftOperationID");

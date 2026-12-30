@@ -893,7 +893,7 @@ namespace WowPacketParserModule.V4_4_0_54481.Parsers
         [Parser(Opcode.CMSG_SET_SELECTION)]
         public static void HandleSetSelection(Packet packet)
         {
-            packet.ReadPackedGuid128("Guid");
+            packet.Holder.ClientSetSelection = new() { Target = packet.ReadPackedGuid128("Guid") };
         }
 
         [Parser(Opcode.SMSG_CUSTOM_LOAD_SCREEN)]

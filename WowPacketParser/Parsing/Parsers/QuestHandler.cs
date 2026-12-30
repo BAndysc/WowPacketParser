@@ -465,7 +465,7 @@ namespace WowPacketParser.Parsing.Parsers
             packet.AddSniffData(StoreNameType.Quest, id.Key, "QUERY_RESPONSE");
 
             if (!string.IsNullOrEmpty(quest.LogTitle))
-                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
+                packet.Holder.QueryQuestResponse = StructuredQuest.From(quest);
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 
@@ -634,7 +634,7 @@ namespace WowPacketParser.Parsing.Parsers
             packet.AddSniffData(StoreNameType.Quest, id.Key, "QUERY_RESPONSE");
 
             if (!string.IsNullOrEmpty(quest.LogTitle))
-                packet.Holder.QueryQuestResponse = new() { QuestId = quest.ID.GetValueOrDefault(), Title = quest.LogTitle };
+                packet.Holder.QueryQuestResponse = StructuredQuest.From(quest);
             Storage.QuestTemplates.Add(quest, packet.TimeSpan);
         }
 
@@ -1469,6 +1469,7 @@ namespace WowPacketParser.Parsing.Parsers
                 addCredit.Count = (uint)count;
                 addCredit.RequiredCount = (uint)requiredCount;
                 addCredit.Victim = victim;
+                addCredit.ObjectiveType = (uint)(entry.Value ? QuestRequirementType.GameObject : QuestRequirementType.CreatureKill);
             }
         }
 

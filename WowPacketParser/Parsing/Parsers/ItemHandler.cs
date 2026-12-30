@@ -2,6 +2,7 @@ using WowPacketParser.Enums;
 using WowPacketParser.Misc;
 using WowPacketParser.Store;
 using WowPacketParser.Store.Objects;
+using WowPacketParser.Proto;
 
 namespace WowPacketParser.Parsing.Parsers
 {
@@ -175,17 +176,18 @@ namespace WowPacketParser.Parsing.Parsers
         [Parser(Opcode.SMSG_ITEM_PUSH_RESULT)]
         public static void HandleItemPushResult(Packet packet)
         {
-            packet.ReadGuid("GUID");
+            var pushed = packet.Holder.ItemPushResult = new();
+            pushed.Player = packet.ReadGuid("GUID");
             packet.ReadUInt32("From NPC");
-            packet.ReadUInt32("Created");
+            pushed.Created = packet.ReadUInt32("Created") != 0;
             packet.ReadUInt32("Unk Uint32");
             packet.ReadByte("Slot");
             packet.ReadInt32("Item Slot");
-            packet.ReadUInt32<ItemId>("Entry");
+            pushed.Item = (int)packet.ReadUInt32<ItemId>("Entry");
             packet.ReadInt32("Suffix Factor");
             packet.ReadInt32("Random Property ID");
-            packet.ReadUInt32("Count");
-            packet.ReadUInt32("Count of Items in inventory");
+            pushed.Count = packet.ReadUInt32("Count");
+            pushed.InInventory = packet.ReadUInt32("Count of Items in inventory");
         }
 
         [Parser(Opcode.SMSG_ITEM_ENCHANT_TIME_UPDATE)]
